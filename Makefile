@@ -74,7 +74,7 @@ agent-deps:
 # reads. The whole suite takes about three seconds, so parallelism would buy
 # nothing and cost an intermittent race.
 check: agent-deps
-	node --test --test-concurrency=1 --test-reporter=spec tests/
+	node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs
 
 # Consumes Bedrock tokens and writes eval- prefixed rows into the sessions
 # table, which expire with its 24h TTL.
