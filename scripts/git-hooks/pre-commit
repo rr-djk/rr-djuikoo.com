@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Runs the pre-commit checks inside the dev container, so the host needs
+# neither Node, Terraform nor pre-commit. Git calls the copy in .git/hooks/;
+# this file is the versioned reference: edit it here, then copy it again.
+set -euo pipefail
+
+fail() {
+    printf '\n%s\n\n' "$1" >&2
+    exit 1
+}
+
+start_hint="lance 'make container-up', puis recommence ton commit."
+
+repo_root="$(git rev-parse --show-toplevel)"
+
+command -v docker >/dev/null 2>&1 ||
+    fail "Docker n'est pas installé : les vérifications pre-commit tournent dans le conteneur de développement."
+docker info >/dev/null 2>&1 ||
+    fail "Docker est arrêté : démarre-le, ${start_hint}"
+
+container_id="$(docker ps --quiet --filter "label=devcontainer.local_folder=${repo_root}" | head -n 1)"
+[ -n "$container_id" ] ||
+    fail "Le conteneur de développement est arrêté : ${start_hint}"
+
+workspace="$(docker inspect --format "{{range .Mounts}}{{if eq .Source \"${repo_root}\"}}{{.Destination}}{{end}}{{end}}" "$container_id")"
+[ -n "$workspace" ] ||
+    fail "Le conteneur ${container_id} ne monte pas ${repo_root} : recrée-le avec 'make container-rebuild'."
+
+exec docker exec --user "$(id -u):$(id -g)" --workdir "$workspace" "$container_id" \
+    /home/node/.venv-tools/bin/pre-commit run --hook-stage pre-commit

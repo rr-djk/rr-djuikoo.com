@@ -1,0 +1,37 @@
+// Development environment: every tool that installs or runs dependencies
+// lives here, the host only keeps Docker, the devcontainer CLI, git and an editor.
+// Pins follow the repository rule: exact versions, digests where available.
+{
+  "name": "rr-djuikoo.com",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.7-22-trixie@sha256:cd275c65a4b27a7790de915909be221d585fe645cf976cb1113b1ea9f62610d3",
+  // Official features only: a feature runs as root at build time, so no
+  // third-party publisher. Their digests are recorded in devcontainer-lock.json.
+  "features": {
+    "ghcr.io/devcontainers/features/terraform:1": {
+      // Same pin as required_version in terraform/versions.tf.
+      "version": "1.15.8",
+      "tflint": "0.64.0"
+    },
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "2.106.1"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "os-provided",
+      "installTools": false
+    }
+  },
+  "containerEnv": {
+    "AWS_REGION": "us-east-1",
+    "AWS_DEFAULT_REGION": "us-east-1"
+  },
+  "remoteUser": "node",
+  // Puts pre-commit on the PATH of shells opened with devcontainer exec.
+  "remoteEnv": {
+    "PATH": "/home/node/.venv-tools/bin:${containerEnv:PATH}"
+  },
+  // pre-commit comes from requirements-tools.txt, generated with
+  // pip-compile --generate-hashes: --require-hashes refuses any package
+  // whose digest does not match, dependencies included.
+  "postCreateCommand": "python3 -m venv ~/.venv-tools && ~/.venv-tools/bin/pip install --require-hashes --no-deps -r .devcontainer/requirements-tools.txt && make site-deps agent-deps"
+}

@@ -7,7 +7,41 @@ SITE_DIR := site
 # Region the stack is deployed in; override to point the eval elsewhere.
 AWS_REGION ?= us-east-1
 
-.PHONY: build serve dev mock check eval agent-deps site-deps bundle-js plan apply
+.PHONY: build serve dev mock check eval agent-deps site-deps bundle-js plan apply \
+	container-up container-rebuild container-shell container-stop hooks tools-lock
+
+## --- Dev container (run these on the host) ---
+# Every other target runs inside the container. The devcontainer CLI labels the
+# container with the host folder it was started from, which container-stop and
+# scripts/git-hooks/pre-commit use to find it.
+WORKSPACE := --workspace-folder $(CURDIR)
+
+container-up:
+	devcontainer up $(WORKSPACE)
+
+# Needed after editing .devcontainer/: postCreateCommand only runs on creation.
+container-rebuild:
+	devcontainer up $(WORKSPACE) --remove-existing-container
+
+container-shell:
+	devcontainer exec $(WORKSPACE) bash
+
+container-stop:
+	docker ps --quiet --filter "label=devcontainer.local_folder=$(CURDIR)" | xargs --no-run-if-empty docker stop
+
+# Copies the versioned hook into .git/hooks/, which git never pushes.
+hooks:
+	cp scripts/git-hooks/pre-commit .git/hooks/pre-commit
+
+# Regenerates .devcontainer/requirements-tools.txt (versions + hashes) from
+# requirements-tools.in, inside the container. pip-tools lives in a throwaway
+# venv; run container-rebuild afterwards to install the result.
+tools-lock:
+	devcontainer exec $(WORKSPACE) sh -c 'python3 -m venv /tmp/pip-tools \
+		&& /tmp/pip-tools/bin/pip install --quiet pip-tools==7.7.0 \
+		&& /tmp/pip-tools/bin/pip-compile --quiet --generate-hashes --strip-extras \
+			--output-file .devcontainer/requirements-tools.txt .devcontainer/requirements-tools.in; \
+		status=$$?; rm -rf /tmp/pip-tools; exit $$status'
 
 ## --- Build & Local Development ---
 build: site-deps
