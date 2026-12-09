@@ -46,33 +46,7 @@ site/index.html   site/content.json
 
 ### 2. Traitement d'une requête de chat (Streaming & Multi-Agent)
 
-```
-Browser
-   │  POST /api/chat {message, sessionId, captchaToken}
-   ▼
-CloudFront (/api/*)
-   │  SigV4 (OAC)
-   ▼
-Lambda Function URL (AWS_IAM)
-   │
-   ├─► DynamoDB (Rate Limit & Sessions)
-   ├─► SSM Parameter Store (Secret Turnstile, cache mémoire)
-   ├─► Cloudflare Siteverify (Validation captcha au 1er message, fail-open)
-   ├─► S3 (Chargement synchrone content.json, cache TTL 5 min)
-   ├─► Heartbeat (Ping NDJSON toutes les 10s)
-   │
-   ▼
-Runtime Multi-Agent Strands (Claude Haiku 4.5)
-   ├── Gatekeeper (Filtrage hors-sujet fail-open)
-   ├── Orchestrateur Wags (8 outils)
-   └── Code Explorer (Inspection /tmp repositories GitHub)
-   │
-   ▼
-Streaming NDJSON (tokens / ping / done / error)
-   │
-   ▼
-Browser (Rendu Markdown & Animation is-waiting)
-```
+![Architecture et flux de traitement](architecture.svg)
 
 1. **Envoi de la demande** : Le navigateur génère un `sessionId` unique et envoie une requête HTTP POST `/api/chat` contenant le message, le `sessionId`, le champ `captchaToken` (présent dans chaque requête, mais qui n'a d'effet que pour le premier message d'une session) et le hachage SHA-256 du corps (`X-Amz-Content-Sha256`).
 2. **Acheminement sécurisé** : CloudFront intercepte l'appel sous `/api/*` et le redirige vers la Lambda URL. La signature SigV4 est appliquée par CloudFront via Origin Access Control (OAC).

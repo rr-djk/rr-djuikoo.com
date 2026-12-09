@@ -2,6 +2,8 @@
 
 Portfolio personnel avec assistant virtuel multi-agent (Wags) intégré. Le site présente le parcours, les projets et les certifications de son auteur.
 
+![Architecture de rr-djuikoo.com](docs/architecture.svg)
+
 ## Fonctionnalités
 
 - Consultation du parcours professionnel, des projets et des certifications.
@@ -11,21 +13,6 @@ Portfolio personnel avec assistant virtuel multi-agent (Wags) intégré. Le site
 - Génération statique à partir d'une source de contenu unique (`src/profile.mjs`) et infrastructure as code Terraform.
 
 ## Architecture
-
-```
-Browser
-  ├── CloudFront → S3 → Site statique
-  └── /api/chat → Lambda (Response Stream)
-                   ├── DynamoDB (Sessions & Rate Limit)
-                   ├── SSM Parameter Store (Secret Turnstile, clés Langfuse)
-                   ├── Cloudflare Siteverify (Validation 1er message)
-                   ├── S3 (content.json - Cache TTL 5 min)
-                   ├── Langfuse Cloud (Traces des agents)
-                   └── Multi-Agent Strands (Claude Haiku 4.5)
-                        ├── Gatekeeper (Filtre hors-sujet)
-                        ├── Orchestrateur Wags (8 outils)
-                        └── Code Explorer (Sub-agent GitHub /tmp)
-```
 
 CloudFront distribue le site statique stocké sur S3 et achemine les appels `/api/*` vers une fonction Lambda URL (avec signature SigV4 OAC). Au premier message, la Lambda vérifie le défi Cloudflare Turnstile résolu par le navigateur afin de filtrer le trafic automatisé avant d'invoquer Bedrock. La Lambda exécute un système multi-agent Strands qui filtre les questions hors-sujet, consulte le profil (`content.json`) et explore le code source des projets publics sur GitHub au besoin. Des trames de maintien de connexion (`type: ping`) sont transmises toutes les 10 secondes pendant le streaming NDJSON.
 
