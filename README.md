@@ -18,24 +18,49 @@ CloudFront distribue le site statique stocké sur S3 et achemine les appels `/ap
 
 ## Développement local
 
-### Prérequis
+Les outils (Node.js 22, Terraform, tflint, AWS CLI, `gh`, pre-commit) vivent dans un [dev container](https://containers.dev/) : rien de tout cela n'est à installer sur la machine hôte. Git, l'éditeur et le navigateur restent sur l'hôte.
 
-- Node.js 20 ou plus (génération du site, dépendances de l'agent et du frontend)
-- Python 3 (serveur statique local et backend mock de test)
-- qrencode (génération du QR code pour les tests sur réseau local)
-- pre-commit (validation du code et des configurations)
-- Terraform 1.15.8 (gestion de l'infrastructure AWS)
+### Prérequis (machine hôte)
+
+- Docker, avec l'utilisateur dans le groupe `docker`
+- Node.js et npm, uniquement pour installer la CLI des dev containers : `npm install -g @devcontainers/cli@0.92.0`
+
+### Premier démarrage
+
+```bash
+make container-up      # crée (puis démarre) le conteneur ; quelques minutes la première fois
+make hooks             # installe le hook pre-commit qui s'exécute dans le conteneur
+make container-shell   # ouvre un terminal dans le conteneur
+```
+
+`make hooks` remplace `pre-commit install` : le hook copié depuis `scripts/git-hooks/pre-commit` lance les vérifications dans le conteneur. Ne lancez pas `pre-commit install` sur l'hôte, il écraserait ce hook. Si le conteneur est arrêté, `git commit` s'interrompt avec un message demandant `make container-up`.
+
+Pour vous connecter à AWS (Terraform, `make eval`), depuis le terminal du conteneur : `aws login --remote`, ouvrez le lien dans le navigateur de l'hôte, puis collez le code affiché. La connexion disparaît quand le conteneur est recréé.
+
+Les raccourcis suivants se lancent depuis l'hôte, à la racine du dépôt :
+
+| Commande                 | Rôle                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `make container-up`      | Démarre le conteneur                                                           |
+| `make container-shell`   | Ouvre un terminal dans le conteneur                                            |
+| `make container-rebuild` | Recrée le conteneur (après une modification de `.devcontainer/`)               |
+| `make container-stop`    | Arrête le conteneur                                                            |
+| `make hooks`             | Installe le hook pre-commit                                                    |
+| `make tools-lock`        | Régénère `.devcontainer/requirements-tools.txt` depuis `requirements-tools.in` |
 
 ### Prise en main
+
+Les commandes suivantes se lancent **dans le conteneur** :
 
 ```bash
 make serve                   # régénère site/ puis lance le serveur sur http://localhost:8000
 make mock                    # lance le site avec un backend mock simulant l'agent sur http://localhost:8002
 make check                   # exécute la suite de tests locaux (outils, repo, câblage, sans appel AWS)
 make eval                    # exécute le banc d'essai de l'agent contre Amazon Bedrock
-pre-commit install           # installe les hooks de contrôle local
 pre-commit run --all-files   # exécute tous les vérificateurs (linter, formatage, sécurité, vendor)
 ```
+
+Le conteneur publie les ports 8000 (`make serve`) et 8002 (`make mock`) sur `127.0.0.1` uniquement : ouvrez `http://localhost:8000` ou `http://localhost:8002` dans le navigateur de l'hôte, jamais l'adresse `0.0.0.0` affichée par Python (Turnstile la refuse). Pour voir le rendu mobile, utilisez le mode appareil des outils de développement de Chrome.
 
 Pour gérer l'infrastructure Terraform, créez d'abord votre fichier d'environnement :
 

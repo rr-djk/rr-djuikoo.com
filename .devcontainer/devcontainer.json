@@ -25,6 +25,11 @@
     "AWS_REGION": "us-east-1",
     "AWS_DEFAULT_REGION": "us-east-1"
   },
+  // make serve (8000) and make mock (8002). The devcontainer CLI does not
+  // forward ports by itself (that is a VS Code feature), so they are published
+  // explicitly, on loopback only: Turnstile accepts 127.0.0.1 and localhost,
+  // and nothing is exposed to the local network.
+  "appPort": ["127.0.0.1:8000:8000", "127.0.0.1:8002:8002"],
   "remoteUser": "node",
   // Puts pre-commit on the PATH of shells opened with devcontainer exec.
   "remoteEnv": {
