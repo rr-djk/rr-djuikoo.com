@@ -1,13 +1,42 @@
 ## --- Variables ---
-# Retrieve the first non-loopback local IP address for LAN access
-IP := $(shell hostname -I | awk '{print $$1}')
-# Use a dedicated port for dev testing to avoid conflicts with 'serve'
-DEV_PORT := 8001
-SITE_DIR := site
 # Region the stack is deployed in; override to point the eval elsewhere.
 AWS_REGION ?= us-east-1
 
-.PHONY: build serve dev mock check eval agent-deps site-deps bundle-js plan apply
+.PHONY: build serve mock check eval agent-deps site-deps bundle-js plan apply \
+	container-up container-rebuild container-shell container-stop hooks tools-lock
+
+## --- Dev container (run these on the host) ---
+# Every other target runs inside the container. The devcontainer CLI labels the
+# container with the host folder it was started from, which container-stop and
+# scripts/git-hooks/pre-commit use to find it.
+WORKSPACE := --workspace-folder $(CURDIR)
+
+container-up:
+	devcontainer up $(WORKSPACE)
+
+# Needed after editing .devcontainer/: postCreateCommand only runs on creation.
+container-rebuild:
+	devcontainer up $(WORKSPACE) --remove-existing-container
+
+container-shell:
+	devcontainer exec $(WORKSPACE) bash
+
+container-stop:
+	docker ps --quiet --filter "label=devcontainer.local_folder=$(CURDIR)" | xargs --no-run-if-empty docker stop
+
+# Copies the versioned hook into .git/hooks/, which git never pushes.
+hooks:
+	cp scripts/git-hooks/pre-commit .git/hooks/pre-commit
+
+# Regenerates .devcontainer/requirements-tools.txt (versions + hashes) from
+# requirements-tools.in, inside the container. pip-tools lives in a throwaway
+# venv; run container-rebuild afterwards to install the result.
+tools-lock:
+	devcontainer exec $(WORKSPACE) sh -c 'python3 -m venv /tmp/pip-tools \
+		&& /tmp/pip-tools/bin/pip install --quiet pip-tools==7.7.0 \
+		&& /tmp/pip-tools/bin/pip-compile --quiet --generate-hashes --strip-extras \
+			--output-file .devcontainer/requirements-tools.txt .devcontainer/requirements-tools.in; \
+		status=$$?; rm -rf /tmp/pip-tools; exit $$status'
 
 ## --- Build & Local Development ---
 build: site-deps
@@ -16,12 +45,6 @@ build: site-deps
 
 serve: build
 	python3 -m http.server 8000 --directory site/
-
-# Serve the site on the local network with QR code for quick mobile testing
-dev: build
-	@echo "Serving on http://$(IP):$(DEV_PORT)..."
-	@qrencode -t ansiutf8 "http://$(IP):$(DEV_PORT)"
-	python3 -m http.server $(DEV_PORT) --bind 0.0.0.0 --directory $(SITE_DIR)
 
 # Serve the real site/ with a fake /api/chat that replays
 # pre-recorded NDJSON fixtures from mocks/replies/ in rotation, one per
@@ -74,7 +97,7 @@ agent-deps:
 # reads. The whole suite takes about three seconds, so parallelism would buy
 # nothing and cost an intermittent race.
 check: agent-deps
-	node --test --test-concurrency=1 --test-reporter=spec tests/
+	node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs
 
 # Consumes Bedrock tokens and writes eval- prefixed rows into the sessions
 # table, which expire with its 24h TTL.

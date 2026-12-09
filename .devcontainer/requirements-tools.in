@@ -1,0 +1,3 @@
+# Python tools of the dev container. requirements-tools.txt is generated from
+# this file with pip-compile --generate-hashes, never edited by hand.
+pre-commit==4.6.0

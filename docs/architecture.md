@@ -46,33 +46,7 @@ site/index.html   site/content.json
 
 ### 2. Traitement d'une requête de chat (Streaming & Multi-Agent)
 
-```
-Browser
-   │  POST /api/chat {message, sessionId, captchaToken}
-   ▼
-CloudFront (/api/*)
-   │  SigV4 (OAC)
-   ▼
-Lambda Function URL (AWS_IAM)
-   │
-   ├─► DynamoDB (Rate Limit & Sessions)
-   ├─► SSM Parameter Store (Secret Turnstile, cache mémoire)
-   ├─► Cloudflare Siteverify (Validation captcha au 1er message, fail-open)
-   ├─► S3 (Chargement synchrone content.json, cache TTL 5 min)
-   ├─► Heartbeat (Ping NDJSON toutes les 10s)
-   │
-   ▼
-Runtime Multi-Agent Strands (Claude Haiku 4.5)
-   ├── Gatekeeper (Filtrage hors-sujet fail-open)
-   ├── Orchestrateur Wags (8 outils)
-   └── Code Explorer (Inspection /tmp repositories GitHub)
-   │
-   ▼
-Streaming NDJSON (tokens / ping / done / error)
-   │
-   ▼
-Browser (Rendu Markdown & Animation is-waiting)
-```
+![Architecture et flux de traitement](architecture.svg)
 
 1. **Envoi de la demande** : Le navigateur génère un `sessionId` unique et envoie une requête HTTP POST `/api/chat` contenant le message, le `sessionId`, le champ `captchaToken` (présent dans chaque requête, mais qui n'a d'effet que pour le premier message d'une session) et le hachage SHA-256 du corps (`X-Amz-Content-Sha256`).
 2. **Acheminement sécurisé** : CloudFront intercepte l'appel sous `/api/*` et le redirige vers la Lambda URL. La signature SigV4 est appliquée par CloudFront via Origin Access Control (OAC).
@@ -123,7 +97,7 @@ Pour tester le rendu du chat sans consommer de tokens Bedrock ni nécessiter d'a
 
 Le projet intègre une suite de tests automatisés basée sur le test runner natif de Node.js (`node --test`), sans aucune dépendance de test ajoutée. Les deux cibles sont séparées parce que l'une coûte de l'argent et pas l'autre : celle qui est gratuite doit pouvoir tourner à chaque modification.
 
-- **`make check`** — `node --test --test-concurrency=1 --test-reporter=spec tests/`, aucun appel AWS. Le `--test-concurrency=1` n'est pas une préférence : le lanceur ouvre un processus par fichier, or `repo.test.mjs` vide l'arborescence `/tmp` que `tools.test.mjs` lit ensuite.
+- **`make check`** — `node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs`, aucun appel AWS. Les fichiers sont listés plutôt que le dossier : depuis Node 21, un dossier passé à `--test` est exécuté comme un module au lieu d'être parcouru. Le `--test-concurrency=1` n'est pas une préférence : le lanceur ouvre un processus par fichier, or `repo.test.mjs` vide l'arborescence `/tmp` que `tools.test.mjs` lit ensuite.
   - `tests/repo.test.mjs` : téléchargement des trois dépôts, extraction filtrée, et six cas d'échec vérifiant que `repo.mjs` rend une phrase lisible sans exposer d'URL ni de trace.
   - `tests/tools.test.mjs` : les trois outils du **sous-agent explorateur** (`list_files`, `read_file`, `search_code`), leur confinement de chemins, leurs trois plafonds, les alternatives séparées par `|`, et un motif à retour arrière catastrophique (`(a+)+$` sur une ligne de 5 000 caractères) qui doit répondre en moins d'une seconde.
   - `tests/wiring.test.mjs` : les huit outils de **l'orchestrateur**, les refus qui n'atteignent jamais le sous-agent, les données dont dépend l'attribution (compte GitHub déductible de `content.json`, MyAm rattaché à un autre compte), et un rapport d'explorateur piégé (fausse ligne `ATTRIBUTION:`, balise fermante) qui ne doit produire qu'une attribution, placée après l'encadrement.
