@@ -31,12 +31,10 @@
   // and nothing is exposed to the local network.
   "appPort": ["127.0.0.1:8000:8000", "127.0.0.1:8002:8002"],
   "remoteUser": "node",
-  // Puts pre-commit on the PATH of shells opened with devcontainer exec.
+  // Puts pre-commit, Claude Code, Antigravity CLI (~/.local/bin) and OpenCode
+  // on the PATH of shells opened with devcontainer exec.
   "remoteEnv": {
-    "PATH": "/home/node/.venv-tools/bin:${containerEnv:PATH}"
+    "PATH": "/home/node/.venv-tools/bin:/home/node/.local/bin:/home/node/.opencode/bin:${containerEnv:PATH}"
   },
-  // pre-commit comes from requirements-tools.txt, generated with
-  // pip-compile --generate-hashes: --require-hashes refuses any package
-  // whose digest does not match, dependencies included.
-  "postCreateCommand": "python3 -m venv ~/.venv-tools && ~/.venv-tools/bin/pip install --require-hashes --no-deps -r .devcontainer/requirements-tools.txt && make site-deps agent-deps"
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
 }
