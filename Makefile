@@ -1,13 +1,8 @@
 ## --- Variables ---
-# Retrieve the first non-loopback local IP address for LAN access
-IP := $(shell hostname -I | awk '{print $$1}')
-# Use a dedicated port for dev testing to avoid conflicts with 'serve'
-DEV_PORT := 8001
-SITE_DIR := site
 # Region the stack is deployed in; override to point the eval elsewhere.
 AWS_REGION ?= us-east-1
 
-.PHONY: build serve dev mock check eval agent-deps site-deps bundle-js plan apply \
+.PHONY: build serve mock check eval agent-deps site-deps bundle-js plan apply \
 	container-up container-rebuild container-shell container-stop hooks tools-lock
 
 ## --- Dev container (run these on the host) ---
@@ -50,12 +45,6 @@ build: site-deps
 
 serve: build
 	python3 -m http.server 8000 --directory site/
-
-# Serve the site on the local network with QR code for quick mobile testing
-dev: build
-	@echo "Serving on http://$(IP):$(DEV_PORT)..."
-	@qrencode -t ansiutf8 "http://$(IP):$(DEV_PORT)"
-	python3 -m http.server $(DEV_PORT) --bind 0.0.0.0 --directory $(SITE_DIR)
 
 # Serve the real site/ with a fake /api/chat that replays
 # pre-recorded NDJSON fixtures from mocks/replies/ in rotation, one per
