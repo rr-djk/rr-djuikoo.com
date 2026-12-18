@@ -13,10 +13,9 @@ const chatBody = document.getElementById('chat-body');
 const chatSubmitBtn = chatForm.querySelector('button[type="submit"]');
 const emptyState = document.querySelector('.chat-empty-state');
 const chatPanel = document.getElementById('chat-panel');
-const chatBubble = document.getElementById('chat-bubble');
-const chatBackdrop = document.querySelector('.chat-backdrop');
+const chatPill = document.getElementById('chat-pill');
 const chatClose = document.querySelector('.chat-close');
-const mainPanel = document.querySelector('.main-panel');
+const desktopQuery = window.matchMedia('(min-width: 900px)');
 
 // `breaks: true` makes single newlines render as <br>, matching how the agent
 // actually formats its replies.
@@ -135,40 +134,36 @@ const captcha = {
   },
 };
 
-// Whether the chat layer is shown over the portfolio. Purely a display toggle:
-// it never calls captcha.render()/hide()/reset(), so Turnstile's lifecycle
-// (owned by the captcha object above) is unaffected by opening or closing.
-let isChatOpen = false;
+// Below 900px the panel is a native modal <dialog>; from 900px up it is the
+// fixed right-hand column and is never opened. Turnstile's lifecycle (owned by
+// the captcha object above) is unaffected by either: this block never calls
+// captcha.render()/hide()/reset().
+//
+// Whether focus last sat inside the panel. It replaces "is the chat open" for
+// the focus rule in setBusy: a captcha resolving in the background must not
+// pull focus into the field while the visitor reads the portfolio. A disabled
+// input fires no focusin, so the flag survives the reply's lock/unlock cycle.
+let isChatEngaged = false;
+document.addEventListener('focusin', (e) => {
+  isChatEngaged = chatPanel.contains(e.target);
+});
 
-function setChatOpen(open) {
-  isChatOpen = open;
-  chatPanel.classList.toggle('is-open', open);
-  chatBackdrop.hidden = !open;
-  document.documentElement.classList.toggle('is-chat-open', open);
-  chatBubble.setAttribute('aria-expanded', String(open));
-  // inert keeps keyboard focus inside the layer without a hand-written trap.
-  mainPanel.inert = open;
-  chatBubble.inert = open;
+// Browsers without Invoker Commands ignore commandfor/command on the buttons.
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+  chatPill.addEventListener('click', () => chatPanel.showModal());
+  chatClose.addEventListener('click', () => chatPanel.close());
 }
-
-function openChat() {
-  setChatOpen(true);
-  chatBubble.classList.add('was-opened');
-  // While the captcha locks the input, the panel itself (tabindex="-1") is
-  // the only sensible target.
-  (chatInput.disabled ? chatPanel : chatInput).focus();
-}
-
-function closeChat() {
-  setChatOpen(false);
-  chatBubble.focus();
-}
-
-chatBubble.addEventListener('click', openChat);
-chatClose.addEventListener('click', closeChat);
-chatBackdrop.addEventListener('click', closeChat);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && isChatOpen) closeChat();
+chatPill.addEventListener('click', () => {
+  // The invoker opens the dialog after this listener, hence the timeout.
+  setTimeout(() => { if (!chatInput.disabled) chatInput.focus(); });
+});
+// A click on ::backdrop targets the dialog element itself.
+chatPanel.addEventListener('click', (e) => {
+  if (e.target === chatPanel && chatPanel.open) chatPanel.close();
+});
+// Growing past 900px turns the modal into the column.
+desktopQuery.addEventListener('change', () => {
+  if (desktopQuery.matches && chatPanel.open) chatPanel.close();
 });
 
 /**
@@ -181,10 +176,9 @@ function setBusy(busy) {
   const locked = busy || captcha.awaiting;
   chatInput.disabled = locked;
   chatSubmitBtn.disabled = locked;
+  document.querySelectorAll('.chat-suggestion').forEach((button) => { button.disabled = locked; });
   chatInput.setAttribute('aria-busy', String(busy));
-  // Only while the layer is shown: otherwise a captcha resolving in the
-  // background would yank focus into a field no one can see.
-  if (!locked && isChatOpen) chatInput.focus();
+  if (!locked && isChatEngaged) chatInput.focus();
 }
 setBusy(false);
 
@@ -342,6 +336,14 @@ async function readReply(targetEl, events) {
     targetEl.classList.remove('is-streaming', 'is-waiting');
   }
 }
+
+// A suggestion goes through the regular submit handler below.
+chatBody.addEventListener('click', (e) => {
+  const suggestion = e.target.closest('.chat-suggestion');
+  if (!suggestion || chatInput.disabled) return;
+  chatInput.value = suggestion.textContent;
+  chatForm.requestSubmit();
+});
 
 chatForm.addEventListener('submit', async (e) => {
   e.preventDefault();

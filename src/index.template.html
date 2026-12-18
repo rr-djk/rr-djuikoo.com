@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' https://challenges.cloudflare.com;
-  style-src 'self' https://fonts.googleapis.com;
-  font-src https://fonts.gstatic.com;
+  style-src 'self';
+  font-src 'self';
   img-src 'self';
   connect-src 'self' https://challenges.cloudflare.com;
   frame-src https://challenges.cloudflare.com;
@@ -33,174 +33,168 @@
 <meta name="twitter:title" content="{{ meta.title }}">
 <meta name="twitter:description" content="{{ meta.description }}">
 <meta name="twitter:image" content="{{ meta.siteUrl }}{{ meta.image }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<div class="page">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 13a3.5 3.5 0 0 1-.4-6.98A5 5 0 0 1 16.3 5.3 3.9 3.9 0 0 1 17 13"/>
+    <path d="M12 13v3M12 16H6.5v2M12 16h5.5v2M12 16v2"/>
+    <circle cx="6.5" cy="20" r="1.5"/><circle cx="12" cy="20" r="1.5"/><circle cx="17.5" cy="20" r="1.5"/>
+  </symbol>
+  <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+    <path d="M9.5 9V8h1M13.5 8h1v1M14.5 13v1h-1M10.5 14h-1v-1"/>
+    <circle cx="12" cy="11" r="1.2"/><path d="M10.5 18.5h3"/>
+  </symbol>
+  <symbol id="icon-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="9" r="1.6"/><circle cx="20" cy="16" r="1.6"/>
+    <circle cx="12" cy="21" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="4" cy="9" r="1.6"/>
+    <path d="M12 5.6L18.6 8.2M20 10.6v3.8M18.6 16.8L12 19.4M10.6 20.2L5.4 17M4 14.4V10.6M5.4 8L10.6 4.8M12 5.6L5.4 15.2M12 19.4l6.6-9.6M5.6 9h12.8"/>
+  </symbol>
+</svg>
+
+<div class="layout">
 
   <!-- ============================================= -->
-  <!-- MAIN PANEL                                    -->
+  <!-- COLONNE CONTENU - une page qui défile -->
   <!-- ============================================= -->
-  <main class="main-panel">
+  <div class="content-col">
 
-    <header class="hero">
-      <h1 class="hero-name"><!-- TODO(content): identity.name -->{{ identity.name }}</h1>
-      <p class="hero-title"><!-- TODO(content): identity.title -->{{ identity.title }}</p>
+    <header class="site-header">
+      <nav class="section-nav" aria-label="Sections">
+        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuiko’o, retour en haut" width="41" height="30"></a>
+        <a href="#a-propos">À propos</a>
+        <a href="#projets">Projets</a>
+        <a href="#etudes">Études</a>
+        <a href="#experience">Expérience</a>
+        <a href="#certifications">Certifications</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </header>
 
-    <nav class="section-nav" aria-label="Navigation des sections">
-      <a href="#about">À propos</a>
-      <a href="#projects">Projets</a>
-      <a href="#education">Études</a>
-      <a href="#experience">Expérience</a>
-      <a href="#certifications">Certifications</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <main id="contenu">
 
-    <section id="about" class="section">
-      <h2 class="section-title">À propos</h2>
-      <div class="section-body section-text">
-        <!-- TODO(content): about.paragraphs[] -->
-        <template data-each="about.paragraphs">
-        <p>{{ . }}</p>
-        </template>
-      </div>
-    </section>
+      <section id="a-propos" class="section hero" aria-labelledby="a-propos-titre">
+        <h1 id="a-propos-titre"><!-- TODO(content): identity.name -->{{ identity.name }}</h1>
+        <p class="tagline"><!-- TODO(content): about.tagline -->{{ about.tagline }}</p>
+        <p class="lead"><!-- TODO(content): about.intro -->{{ about.intro }}</p>
+      </section>
 
-    <section id="projects" class="section">
-      <h2 class="section-title">Projets</h2>
-      <div class="section-body section-list">
-        <!-- TODO(content): projects[] — one .project-card per entry -->
-        <template data-each="projects">
-        <article class="project-card">
-          <div class="project-card-header">
-            <h3>{{ name }}</h3>
-            <template data-each="links">
-            <a href="{{ href }}" class="project-link" target="_blank" rel="noopener">{{ label }}</a>
-            </template>
-          </div>
-          <ul class="project-bullets">
-          <template data-each="descriptions">
-          <li>{{ . }}</li>
-          </template>
-          </ul>
-          <ul class="tag-list">
-            <template data-each="tech">
-            <li>{{ . }}</li>
-            </template>
-          </ul>
-        </article>
-        </template>
-      </div>
-    </section>
-
-    <section id="education" class="section">
-      <h2 class="section-title">Études</h2>
-      <div class="section-body section-list">
-        <!-- TODO(content): education[] — one .experience-item per entry -->
-        <template data-each="education">
-        <div class="experience-item">
-          <div class="experience-content">
-            <h3>{{ degree }}</h3>
-            <p class="experience-org">{{ org }}</p>
-          </div>
-          <div class="experience-dates">{{ dates }}</div>
-        </div>
-        </template>
-      </div>
-    </section>
-
-    <section id="experience" class="section">
-      <h2 class="section-title">Expérience</h2>
-      <div class="section-body section-list">
-        <!-- TODO(content): experience[] — one .experience-item per entry -->
-        <template data-each="experience">
-        <div class="experience-item">
-          <div class="experience-content">
-            <h3>{{ role }}</h3>
-            <p class="experience-org">{{ org }}</p>
-            <ul class="experience-bullets">
-            <template data-each="descriptions">
-            <li>{{ . }}</li>
-            </template>
+      <section id="projets" class="section" aria-labelledby="projets-titre">
+        <h2 id="projets-titre">Projets <span class="count" aria-hidden="true">[03]</span></h2>
+        <div class="cards">
+          <!-- TODO(content): projects[] -->
+          <template data-each="projects">
+          <article class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-{{ icon }}"/></svg></span>
+            <h3><a class="card-link" href="{{ links.0.href }}" target="_blank" rel="noopener">{{ name }}</a></h3>
+            <p>{{ summary }}</p>
+            <ul class="tags">
+              <template data-each="tech">
+              <li>{{ . }}</li>
+              </template>
             </ul>
-          </div>
-          <div class="experience-dates">{{ dates }}</div>
+          </article>
+          </template>
         </div>
-        </template>
-      </div>
-    </section>
+      </section>
 
-    <section id="certifications" class="section">
-      <h2 class="section-title">Certifications</h2>
-      <div class="section-body section-list">
-        <!-- TODO(content): certifications[] — reuses .experience-item, like Études,
-             so the link lines up exactly where the dates do. -->
-        <template data-each="certifications">
-        <div class="experience-item">
-          <div class="experience-content">
-            <h3>{{ name }}</h3>
-            <p class="experience-org">{{ org }}</p>
-          </div>
-          <div class="experience-dates"><a href="{{ href }}" target="_blank" rel="noopener">Voir le certificat →</a></div>
+      <section id="etudes" class="section" aria-labelledby="etudes-titre">
+        <h2 id="etudes-titre">Études</h2>
+        <div class="cards">
+          <!-- TODO(content): education[] -->
+          <template data-each="education">
+          <article class="card">
+            <h3>{{ degree }}</h3>
+            <p>{{ org }}</p>
+            <p class="meta">{{ dates }}</p>
+          </article>
+          </template>
         </div>
-        </template>
-      </div>
-    </section>
+      </section>
 
-    <section id="contact" class="section">
-      <h2 class="section-title">Contact</h2>
-      <div class="section-body">
-        <ul class="contact-bullets">
+      <section id="experience" class="section" aria-labelledby="experience-titre">
+        <h2 id="experience-titre">Expérience</h2>
+        <div class="cards wide">
+          <!-- TODO(content): experience[] -->
+          <template data-each="experience">
+          <article class="card">
+            <h3>{{ role }}</h3>
+            <p>{{ org }}</p>
+            <p class="meta">{{ dates }}</p>
+            <ul class="bullets">
+              <template data-each="descriptions">
+              <li>{{ . }}</li>
+              </template>
+            </ul>
+          </article>
+          </template>
+        </div>
+      </section>
+
+      <section id="certifications" class="section" aria-labelledby="certifications-titre">
+        <h2 id="certifications-titre">Certifications</h2>
+        <div class="cards">
+          <!-- TODO(content): certifications[] -->
+          <template data-each="certifications">
+          <article class="card">
+            <h3><a class="card-link" href="{{ href }}" target="_blank" rel="noopener">{{ name }}</a></h3>
+            <p>{{ org }}</p>
+            <p class="meta">{{ date }}</p>
+          </article>
+          </template>
+        </div>
+      </section>
+
+      <section id="contact" class="section" aria-labelledby="contact-titre">
+        <h2 id="contact-titre">Contact</h2>
+        <ul class="contact-list">
           <template data-each="contact.items">
-          <li>{{ prefix }} : <a href="{{ href }}" target="_blank" rel="noopener">{{ label }}</a></li>
+          <li><span class="contact-prefix">{{ prefix }}</span> <a href="{{ href }}" target="_blank" rel="noopener">{{ label }}</a></li>
           </template>
         </ul>
-      </div>
-    </section>
+        <footer class="site-footer">
+          <p>© {{ identity.name }} · {{ identity.title }}</p>
+        </footer>
+      </section>
 
-  </main>
+    </main>
+
+  </div>
 
   <!-- ============================================= -->
-  <!-- CHAT — couche ouverte par #chat-bubble         -->
+  <!-- WAGS - panneau flottant (≥900px), <dialog> modal sinon -->
   <!-- ============================================= -->
-  <div class="chat-backdrop" hidden></div>
-
-  <aside class="chat-panel" id="chat-panel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Assistant conversationnel">
+  <dialog class="chat-panel" id="chat-panel" tabindex="-1" aria-labelledby="chat-title">
 
     <header class="chat-header">
-      <div class="chat-avatar" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="8" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.4"/>
-          <line x1="12" y1="8" x2="12" y2="4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <circle cx="12" cy="3" r="1.2" fill="currentColor"/>
-          <circle cx="9" cy="14.5" r="1" fill="currentColor"/>
-          <circle cx="15" cy="14.5" r="1" fill="currentColor"/>
-          <path d="M9.5 17.5C10.2 18.2 13.8 18.2 14.5 17.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="chat-header-text">
-        <h2>Wags</h2>
-        <p><span class="status-dot"></span>En ligne</p>
-      </div>
-      <button type="button" class="chat-close" aria-label="Fermer la conversation">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <h2 id="chat-title">Wags · Assistant en direct</h2>
+      <p class="chat-status"><span class="status-dot" aria-hidden="true"></span>En ligne</p>
+      <button type="button" class="chat-close" commandfor="chat-panel" command="close" aria-label="Fermer la conversation">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </button>
     </header>
 
-    <div class="chat-body" id="chat-body">
+    <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation avec Wags">
+      <!-- TODO(content): chat.welcome[] -->
+      <template data-each="chat.welcome">
+      <div class="chat-message agent">{{ . }}</div>
+      </template>
       <div class="chat-empty-state">
-        <!-- TODO(content): chat.welcome[] / chat.question / chat.answer -->
-        <template data-each="chat.welcome">
-        <p>{{ . }}</p>
-        </template>
-        <p>{{ chat.question }} <strong>{{ chat.answer }}</strong></p>
+        <div class="chat-suggestions">
+          <template data-each="chat.suggestions">
+          <button type="button" class="chat-suggestion">{{ . }}</button>
+          </template>
+        </div>
       </div>
       <!-- Chat messages are injected here dynamically by main.js -->
     </div>
@@ -216,33 +210,24 @@
           maxlength="2000"
         >
         <button type="submit" aria-label="Envoyer">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.2 15 12 3.3 13.8z"/>
           </svg>
         </button>
       </form>
     </div>
 
-  </aside>
+  </dialog>
 
-  <button
-    type="button"
-    id="chat-bubble"
-    class="chat-bubble"
-    aria-label="Discuter avec Wags"
-    aria-expanded="false"
-    aria-controls="chat-panel"
-  >
-    <!-- TODO(content): chat.bubbleHint -->
-    <span class="chat-bubble-hint" aria-hidden="true">{{ chat.bubbleHint }}</span>
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="4" y="8" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.4"/>
-      <line x1="12" y1="8" x2="12" y2="4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  <button type="button" class="chat-pill" id="chat-pill" commandfor="chat-panel" command="show-modal">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="8" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="12" y1="8" x2="12" y2="4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       <circle cx="12" cy="3" r="1.2" fill="currentColor"/>
       <circle cx="9" cy="14.5" r="1" fill="currentColor"/>
       <circle cx="15" cy="14.5" r="1" fill="currentColor"/>
-      <path d="M9.5 17.5C10.2 18.2 13.8 18.2 14.5 17.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
     </svg>
+    Wags · IA
   </button>
 
 </div>

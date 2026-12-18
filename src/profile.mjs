@@ -13,23 +13,26 @@
 export default {
   meta: {
     lang: "fr",
-    title: "Roger Djuikoo | Portfolio",
-    description: "Portfolio de Roger Djuikoo, étudiant en informatique à l'UQAM.",
+    title: "Roger Djuiko’o | Portfolio",
+    description: "Portfolio de Roger Djuiko’o, étudiant en informatique à l'UQAM.",
     // Link previews (Open Graph): siteUrl carries no trailing slash and image
     // starts with one, so the two concatenate into an absolute URL. LinkedIn
     // and the other extractors ignore relative image paths.
     siteUrl: "https://rr-djuikoo.com",
     locale: "fr_CA",
     image: "/assets/og-image.jpg",
-    imageAlt: "Roger Djuikoo, étudiant en informatique à l'UQAM",
+    imageAlt: "Roger Djuiko’o, étudiant en informatique à l'UQAM",
   },
 
   identity: {
-    name: "Roger Djuikoo",
+    name: "Roger Djuiko’o",
     title: "Étudiant en informatique à l'UQAM",
   },
 
   about: {
+    tagline: "Étudiant en informatique à l'UQAM · Cloud AWS, DevSecOps & IA",
+    intro:
+      "Passionné par l'architecture cloud, l'automatisation et le développement de systèmes performants. Je conçois des infrastructures résilientes et des applications intelligentes.",
     paragraphs: [
       "Salut !",
       "**Prénom :** Roger",
@@ -39,9 +42,40 @@ export default {
     ],
   },
 
+  expertise: [
+    {
+      title: "DevSecOps & CI/CD",
+      text: "Des pipelines où chaque modification passe par des analyses de sécurité automatiques avant d'être publiée.",
+      stack: ["GitHub Actions", "Trivy", "Semgrep", "Gitleaks", "Checkov"],
+    },
+    {
+      title: "Cloud AWS & IaC",
+      text: "Hébergement, certificat, nom de domaine et base de données décrits en code versionné, reconstructibles en une commande.",
+      stack: ["AWS", "Terraform", "CloudFront", "Lambda", "DynamoDB"],
+    },
+    {
+      title: "Backend & IA appliquée",
+      text: "Un assistant conversationnel branché sur Bedrock, une application mobile Flutter et Spring Boot, un solveur en C++23.",
+      stack: ["Bedrock", "Java", "Spring Boot", "C++23"],
+    },
+  ],
+
+  interests: {
+    professional:
+      "Développement logiciel, renforcement des pipelines CI/CD, cloud AWS, infrastructure as code et intégration de l'IA dans les applications.",
+    personal:
+      "Événements tech, jiu-jitsu brésilien (still a white belt though), activité physique et gym.",
+  },
+
   projects: [
     {
       name: "rr-djuikoo.com",
+      summary: "Portfolio & infrastructure cloud automatisée.",
+      icon: "cloud",
+      figures: [
+        { value: "4", label: "analyses de sécurité par modification" },
+        { value: "1", label: "commande pour tout reconstruire" },
+      ],
       descriptions: [
         "Le site que vous lisez, et l'assistant qui l'accompagne : il répond en direct aux questions sur mon parcours, mes projets et mes compétences.",
         "Tout ce qui le fait tourner, comme l'hébergement, le certificat, le nom de domaine et la base de données, est décrit dans du code versionné. Je peux détruire l'ensemble et le reconstruire à l'identique en une commande.",
@@ -52,6 +86,12 @@ export default {
     },
     {
       name: "MyAm",
+      summary: "Application mobile de numérisation intelligente.",
+      icon: "phone",
+      figures: [
+        { value: "5", label: "personnes dans l'équipe" },
+        { value: "~30", label: "vulnérabilités héritées corrigées" },
+      ],
       descriptions: [
         "Application mobile qui déchiffre les étiquettes alimentaires : on scanne un produit, elle en extrait la composition et alerte sur les allergènes selon le profil de la personne, ses intolérances et son régime.",
         "Projet universitaire mené à cinq, au sein duquel j'ai pris en charge l'authentification des utilisateurs et une partie de la protection des données.",
@@ -63,6 +103,13 @@ export default {
     },
     {
       name: "TSP Solver",
+      summary: "Solveur haute performance du problème du voyageur du commerce.",
+      icon: "graph",
+      figures: [
+        { value: "6,15×", label: "plus rapide (197 s → 32 s)" },
+        { value: "4,48×", label: "de plus avec 8 fils" },
+        { value: "70", label: "tests" },
+      ],
       descriptions: [
         "Programme qui cherche le trajet le plus court passant une seule fois par chaque ville d'une liste : le problème classique du voyageur de commerce. Trois méthodes de résolution (plus proche voisin, insertion la moins coûteuse, 2-opt) partagent une même interface, ce qui permet de les comparer ou d'en ajouter une sans toucher au reste.",
         "Il s'utilise en ligne de commande, validée par 34 tests, rend ses résultats en JSON (coût, trajet, temps de calcul, statut) et tourne dans un conteneur sur tous les systèmes.",
@@ -99,12 +146,14 @@ export default {
   certifications: [
     {
       name: "GitHub Advanced Security",
+      short: "GitHub Advanced Security",
       org: "Microsoft",
       date: "Juillet 2026",
       href: "https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/24DCA8893AE340CF?sharingId=C22FDBDC32CF2D66",
     },
     {
       name: "Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)",
+      short: "Microsoft SC-900",
       org: "Microsoft",
       date: "Juin 2026",
       href: "https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/AD5CEE405D23B599?sharingId=C22FDBDC32CF2D66",
@@ -120,13 +169,9 @@ export default {
   },
 
   chat: {
-    welcome: [
-      "Bonjour, je suis Wags, Directeur des opérations de ce portfolio.",
-      "Mon rôle : te faire gagner du temps.",
-    ],
-    question: "Questions sur le parcours, les projets ou les compétences de mon employeur ?",
-    answer: "Je te réponds directement, clairement.",
-    placeholder: "Pose ta question à Wags",
+    welcome: ["Bonjour ! Je suis Wags, l'assistant virtuel de Roger. Comment puis-je vous aider aujourd'hui ?"],
+    placeholder: "Posez une question à Wags...",
+    suggestions: ["Projet phare", "Stack AWS", "Parcours UQAM", "Me contacter"],
     bubbleHint: "Besoin d'aide ?",
   },
 };
