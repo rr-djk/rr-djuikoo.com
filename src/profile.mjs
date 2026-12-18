@@ -71,7 +71,7 @@ export default {
     {
       name: "rr-djuikoo.com",
       summary: "Portfolio & infrastructure cloud automatisée.",
-      icon: "cloud",
+      preview: "assets/previews/rr-djuikoo.com.png",
       figures: [
         { value: "4", label: "analyses de sécurité par modification" },
         { value: "1", label: "commande pour tout reconstruire" },
@@ -87,7 +87,7 @@ export default {
     {
       name: "MyAm",
       summary: "Application mobile de numérisation intelligente.",
-      icon: "phone",
+      preview: "assets/previews/MyAm.png",
       figures: [
         { value: "5", label: "personnes dans l'équipe" },
         { value: "~30", label: "vulnérabilités héritées corrigées" },
@@ -104,7 +104,7 @@ export default {
     {
       name: "TSP Solver",
       summary: "Solveur haute performance du problème du voyageur du commerce.",
-      icon: "graph",
+      preview: "assets/previews/tsp_solver.png",
       figures: [
         { value: "6,15×", label: "plus rapide (197 s → 32 s)" },
         { value: "4,48×", label: "de plus avec 8 fils" },
@@ -171,7 +171,6 @@ export default {
   chat: {
     welcome: ["Bonjour ! Je suis Wags, l'assistant virtuel de Roger. Comment puis-je vous aider aujourd'hui ?"],
     placeholder: "Posez une question à Wags...",
-    suggestions: ["Projet phare", "Stack AWS", "Parcours UQAM", "Me contacter"],
     bubbleHint: "Besoin d'aide ?",
   },
 };

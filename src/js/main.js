@@ -11,7 +11,6 @@ const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const chatBody = document.getElementById('chat-body');
 const chatSubmitBtn = chatForm.querySelector('button[type="submit"]');
-const emptyState = document.querySelector('.chat-empty-state');
 const chatPanel = document.getElementById('chat-panel');
 const chatPill = document.getElementById('chat-pill');
 const chatClose = document.querySelector('.chat-close');
@@ -176,7 +175,6 @@ function setBusy(busy) {
   const locked = busy || captcha.awaiting;
   chatInput.disabled = locked;
   chatSubmitBtn.disabled = locked;
-  document.querySelectorAll('.chat-suggestion').forEach((button) => { button.disabled = locked; });
   chatInput.setAttribute('aria-busy', String(busy));
   if (!locked && isChatEngaged) chatInput.focus();
 }
@@ -205,8 +203,6 @@ async function sha256Hex(text) {
  * @returns {HTMLDivElement} The created message element.
  */
 function appendMessage(role, text) {
-  if (emptyState) emptyState.remove();
-
   const el = document.createElement('div');
   el.className = `chat-message ${role}`;
   el.textContent = text;
@@ -336,14 +332,6 @@ async function readReply(targetEl, events) {
     targetEl.classList.remove('is-streaming', 'is-waiting');
   }
 }
-
-// A suggestion goes through the regular submit handler below.
-chatBody.addEventListener('click', (e) => {
-  const suggestion = e.target.closest('.chat-suggestion');
-  if (!suggestion || chatInput.disabled) return;
-  chatInput.value = suggestion.textContent;
-  chatForm.requestSubmit();
-});
 
 chatForm.addEventListener('submit', async (e) => {
   e.preventDefault();

@@ -56,7 +56,7 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
-          if git diff --quiet "$SHA^1" "$SHA" -- site/ .github/workflows/deploy-site.yml; then
+          if git diff --quiet "$SHA^1" "$SHA" -- site/ .github/workflows/deploy-site.yml scripts/fetch-previews.mjs src/profile.mjs; then
             echo "site=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=true" >> "$GITHUB_OUTPUT"
@@ -90,6 +90,11 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.check.outputs.sha }}
+
+      # Before the archive so the images are attested, listed in the manifest and
+      # MD5-checked like the rest. Fails the deploy rather than publishing broken images.
+      - name: Fetch GitHub previews
+        run: node scripts/fetch-previews.mjs
 
       - name: Create deterministic archive + manifest
         run: |

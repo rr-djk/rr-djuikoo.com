@@ -2,7 +2,7 @@
 # Region the stack is deployed in; override to point the eval elsewhere.
 AWS_REGION ?= us-east-1
 
-.PHONY: build serve mock check eval agent-deps site-deps bundle-js plan apply \
+.PHONY: build previews serve mock check eval agent-deps site-deps bundle-js plan apply \
 	container-up container-rebuild container-shell container-stop hooks tools-lock
 
 ## --- Dev container (run these on the host) ---
@@ -43,13 +43,17 @@ build: site-deps
 	node scripts/build-site.mjs
 	npm run build:js
 
-serve: build
+# GitHub preview images of the projects: gitignored, fetched here and by deploy-site.yml.
+previews:
+	node scripts/fetch-previews.mjs
+
+serve: build previews
 	python3 -m http.server 8000 --directory site/
 
 # Serve the real site/ with a fake /api/chat that replays
 # pre-recorded NDJSON fixtures from mocks/replies/ in rotation, one per
 # request, instead of a live agent backend.
-mock: build
+mock: build previews
 	@echo "Mock site: http://localhost:8002/"
 	python3 mocks/server.py
 

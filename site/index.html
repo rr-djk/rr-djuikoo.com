@@ -43,24 +43,6 @@
 
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-  <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7 13a3.5 3.5 0 0 1-.4-6.98A5 5 0 0 1 16.3 5.3 3.9 3.9 0 0 1 17 13"/>
-    <path d="M12 13v3M12 16H6.5v2M12 16h5.5v2M12 16v2"/>
-    <circle cx="6.5" cy="20" r="1.5"/><circle cx="12" cy="20" r="1.5"/><circle cx="17.5" cy="20" r="1.5"/>
-  </symbol>
-  <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
-    <path d="M9.5 9V8h1M13.5 8h1v1M14.5 13v1h-1M10.5 14h-1v-1"/>
-    <circle cx="12" cy="11" r="1.2"/><path d="M10.5 18.5h3"/>
-  </symbol>
-  <symbol id="icon-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="9" r="1.6"/><circle cx="20" cy="16" r="1.6"/>
-    <circle cx="12" cy="21" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="4" cy="9" r="1.6"/>
-    <path d="M12 5.6L18.6 8.2M20 10.6v3.8M18.6 16.8L12 19.4M10.6 20.2L5.4 17M4 14.4V10.6M5.4 8L10.6 4.8M12 5.6L5.4 15.2M12 19.4l6.6-9.6M5.6 9h12.8"/>
-  </symbol>
-</svg>
-
 <div class="layout">
 
   <!-- ============================================= -->
@@ -89,10 +71,10 @@
       </section>
 
       <section id="projets" class="section" aria-labelledby="projets-titre">
-        <h2 id="projets-titre">Projets <span class="count" aria-hidden="true">[03]</span></h2>
+        <h2 id="projets-titre">Projets</h2>
         <div class="cards">
           <article class="card">
-            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cloud"/></svg></span>
+            <img class="card-preview" src="assets/previews/rr-djuikoo.com.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="https://github.com/rr-djk/rr-djuikoo.com" target="_blank" rel="noopener">rr-djuikoo.com</a></h3>
             <p>Portfolio &amp; infrastructure cloud automatisée.</p>
             <ul class="tags">
@@ -105,7 +87,7 @@
             </ul>
           </article>
           <article class="card">
-            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-phone"/></svg></span>
+            <img class="card-preview" src="assets/previews/MyAm.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="https://github.com/MyAm-org/MyAm" target="_blank" rel="noopener">MyAm</a></h3>
             <p>Application mobile de numérisation intelligente.</p>
             <ul class="tags">
@@ -118,7 +100,7 @@
             </ul>
           </article>
           <article class="card">
-            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-graph"/></svg></span>
+            <img class="card-preview" src="assets/previews/tsp_solver.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="https://github.com/rr-djk/tsp_solver" target="_blank" rel="noopener">TSP Solver</a></h3>
             <p>Solveur haute performance du problème du voyageur du commerce.</p>
             <ul class="tags">
@@ -209,14 +191,6 @@
 
     <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation avec Wags">
       <div class="chat-message agent">Bonjour ! Je suis Wags, l&#39;assistant virtuel de Roger. Comment puis-je vous aider aujourd&#39;hui ?</div>
-      <div class="chat-empty-state">
-        <div class="chat-suggestions">
-          <button type="button" class="chat-suggestion">Projet phare</button>
-          <button type="button" class="chat-suggestion">Stack AWS</button>
-          <button type="button" class="chat-suggestion">Parcours UQAM</button>
-          <button type="button" class="chat-suggestion">Me contacter</button>
-        </div>
-      </div>
       <!-- Chat messages are injected here dynamically by main.js -->
     </div>
 

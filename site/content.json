@@ -65,7 +65,7 @@
     {
       "name": "rr-djuikoo.com",
       "summary": "Portfolio & infrastructure cloud automatisée.",
-      "icon": "cloud",
+      "preview": "assets/previews/rr-djuikoo.com.png",
       "figures": [
         {
           "value": "4",
@@ -99,7 +99,7 @@
     {
       "name": "MyAm",
       "summary": "Application mobile de numérisation intelligente.",
-      "icon": "phone",
+      "preview": "assets/previews/MyAm.png",
       "figures": [
         {
           "value": "5",
@@ -134,7 +134,7 @@
     {
       "name": "TSP Solver",
       "summary": "Solveur haute performance du problème du voyageur du commerce.",
-      "icon": "graph",
+      "preview": "assets/previews/tsp_solver.png",
       "figures": [
         {
           "value": "6,15×",
@@ -230,12 +230,6 @@
       "Bonjour ! Je suis Wags, l'assistant virtuel de Roger. Comment puis-je vous aider aujourd'hui ?"
     ],
     "placeholder": "Posez une question à Wags...",
-    "suggestions": [
-      "Projet phare",
-      "Stack AWS",
-      "Parcours UQAM",
-      "Me contacter"
-    ],
     "bubbleHint": "Besoin d'aide ?"
   }
 }
