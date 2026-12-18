@@ -4,6 +4,7 @@
     "title": "Roger Djuikoo | Portfolio",
     "description": "Portfolio de Roger Djuikoo, étudiant en informatique à l'UQAM.",
     "siteUrl": "https://rr-djuikoo.com",
+    "path": "/",
     "locale": "fr_CA",
     "image": "/assets/og-image.jpg",
     "imageAlt": "Roger Djuikoo, étudiant en informatique à l'UQAM"
@@ -235,5 +236,31 @@
     ],
     "placeholder": "Posez une question à Wags...",
     "bubbleHint": "Besoin d'aide ?"
+  },
+  "ui": {
+    "skipLink": "Aller au contenu",
+    "navLabel": "Sections",
+    "logoAlt": "Roger Djuikoo, retour en haut",
+    "nav": {
+      "about": "À propos",
+      "projects": "Projets",
+      "education": "Études",
+      "experience": "Expérience",
+      "certifications": "Certifications"
+    },
+    "langLabel": "Choix de langue",
+    "frCurrent": "page",
+    "enCurrent": "false",
+    "contact": "Me contacter",
+    "copyEmail": "Copier l'e-mail",
+    "copied": "Copié ✓",
+    "copiedStatus": "Adresse e-mail copiée",
+    "chatTitle": "Wags · Assistant en direct",
+    "online": "En ligne",
+    "chatClose": "Fermer la conversation",
+    "chatLog": "Conversation avec Wags",
+    "chatInput": "Ton message",
+    "chatSend": "Envoyer",
+    "chatPill": "Wags · IA"
   }
 }

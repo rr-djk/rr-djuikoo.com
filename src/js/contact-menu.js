@@ -17,8 +17,8 @@ copyButton?.addEventListener('click', async () => {
     location.href = `mailto:${address}`;
     return;
   }
-  copyLabel.textContent = 'Copié ✓';
-  status.textContent = 'Adresse e-mail copiée';
+  copyLabel.textContent = copyButton.dataset.copiedLabel;
+  status.textContent = copyButton.dataset.copiedStatus;
   setTimeout(() => {
     copyLabel.textContent = originalLabel;
     status.textContent = '';

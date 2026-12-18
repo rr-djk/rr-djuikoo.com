@@ -8,6 +8,9 @@ import { turnstileSiteKey } from "../config.mjs";
 import "./section-nav.js";
 import "./contact-menu.js";
 
+// Each language has its own generated page (index.html, en.html): <html lang> says which.
+const pageLang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const chatBody = document.getElementById('chat-body');
@@ -91,6 +94,7 @@ const captcha = {
     this.widgetId = window.turnstile.render('#turnstile-widget', {
       sitekey: turnstileSiteKey,
       action: 'chat_first_message',
+      language: pageLang,
       size: 'flexible',
       callback: (token) => this.onVerified(token),
       'expired-callback': () => this.onExpired(),
@@ -275,10 +279,21 @@ const chatApi = {
 
 // Error codes the backend sends as a 200 with a code, not as an HTTP error.
 // Any code missing here shows the backend's own text.
+const CAPTCHA_MESSAGE = {
+  fr: "[Namespace] Merci de résoudre le défi de sécurité avant d'envoyer un message.",
+  en: '[Namespace] Please complete the security challenge before sending a message.',
+};
 const ERROR_MESSAGES = {
-  RATE_LIMITED: "[Namespace] Trop de questions d'affilée. Réessaie dans quelques minutes.",
-  CAPTCHA_REQUIRED: "[Namespace] Merci de résoudre le défi de sécurité avant d'envoyer un message.",
-  CAPTCHA_INVALID: "[Namespace] Merci de résoudre le défi de sécurité avant d'envoyer un message.",
+  RATE_LIMITED: {
+    fr: "[Namespace] Trop de questions d'affilée. Réessaie dans quelques minutes.",
+    en: '[Namespace] Too many questions in a row. Try again in a few minutes.',
+  },
+  CAPTCHA_REQUIRED: CAPTCHA_MESSAGE,
+  CAPTCHA_INVALID: CAPTCHA_MESSAGE,
+};
+const AGENT_FAILURE_MESSAGE = {
+  fr: "[Namespace] Erreur lors de l'appel à l'agent.",
+  en: '[Namespace] Error calling the agent.',
 };
 const CAPTCHA_ERROR_CODES = new Set(['CAPTCHA_REQUIRED', 'CAPTCHA_INVALID']);
 
@@ -317,7 +332,7 @@ async function readReply(targetEl, events) {
         markdown += message.text;
         schedule();
       } else if (message.type === "error") {
-        markdown = ERROR_MESSAGES[message.code] ?? message.text;
+        markdown = ERROR_MESSAGES[message.code]?.[pageLang] ?? message.text;
         if (CAPTCHA_ERROR_CODES.has(message.code)) captcha.reset();
         schedule();
       } else if (message.type === "done") {
@@ -352,7 +367,7 @@ chatForm.addEventListener('submit', async (e) => {
     await readReply(agentMessageEl, events);
     if (!captcha.awaiting) captcha.hide();
   } catch (err) {
-    agentMessageEl.textContent = "[Namespace] Error calling the agent.";
+    agentMessageEl.textContent = AGENT_FAILURE_MESSAGE[pageLang];
     console.error(err);
   } finally {
     setBusy(false);

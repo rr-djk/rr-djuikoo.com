@@ -19,6 +19,8 @@ export default {
     // starts with one, so the two concatenate into an absolute URL. LinkedIn
     // and the other extractors ignore relative image paths.
     siteUrl: "https://rr-djuikoo.com",
+    // Path of this language's page: canonical and og:url. English lives at /en.html.
+    path: "/",
     locale: "fr_CA",
     image: "/assets/og-image.jpg",
     imageAlt: "Roger Djuikoo, étudiant en informatique à l'UQAM",
@@ -175,5 +177,35 @@ export default {
     welcome: ["Bonjour, je suis Wags.\nL'assistant virtuel responsable de ce portfolio. Comment puis-je vous aider aujourd'hui ?"],
     placeholder: "Posez une question à Wags...",
     bubbleHint: "Besoin d'aide ?",
+  },
+
+  // Interface text of the page (index.template.html). src/profile.en.mjs
+  // overrides it for site/en.html. Not read by the agent.
+  ui: {
+    skipLink: "Aller au contenu",
+    navLabel: "Sections",
+    logoAlt: "Roger Djuikoo, retour en haut",
+    nav: {
+      about: "À propos",
+      projects: "Projets",
+      education: "Études",
+      experience: "Expérience",
+      certifications: "Certifications",
+    },
+    // The template has no conditionals: aria-current="false" equals no attribute.
+    langLabel: "Choix de langue",
+    frCurrent: "page",
+    enCurrent: "false",
+    contact: "Me contacter",
+    copyEmail: "Copier l'e-mail",
+    copied: "Copié ✓",
+    copiedStatus: "Adresse e-mail copiée",
+    chatTitle: "Wags · Assistant en direct",
+    online: "En ligne",
+    chatClose: "Fermer la conversation",
+    chatLog: "Conversation avec Wags",
+    chatInput: "Ton message",
+    chatSend: "Envoyer",
+    chatPill: "Wags · IA",
   },
 };

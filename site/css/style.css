@@ -138,8 +138,6 @@
     align-items: center;
     gap: 4px;
     inline-size: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
     padding: 6px;
     border: 1px solid rgb(94 114 120 / 0.2);
     border-radius: 999px;
@@ -152,7 +150,6 @@
   @container section-nav scroll-state(stuck: top) {
     .section-nav { background: rgb(255 255 255 / 0.94); box-shadow: 0 8px 24px rgb(17 29 33 / 0.08); }
   }
-  .section-nav::-webkit-scrollbar { display: none; }
   .section-nav .brand {
     display: flex;
     align-items: center;
@@ -163,9 +160,11 @@
     block-size: 30px;
   }
   .section-nav .brand img { block-size: 30px; inline-size: auto; }
-  /* min-inline-size: les liens ne se compriment jamais, la pilule défile plutôt (mobile). */
-  .section-links { flex: 1; display: flex; align-items: center; justify-content: space-between; min-inline-size: max-content; }
-  .section-nav a:not(.brand) {
+  /* Les liens ne se compriment jamais : si la colonne est trop étroite, seul ce groupe défile,
+     le logo et le sélecteur de langue restent visibles de part et d'autre. */
+  .section-links { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+  .section-links::-webkit-scrollbar { display: none; }
+  .section-links a {
     flex-shrink: 0;
     padding: 0.36rem 0.95rem;
     border-radius: 999px;
@@ -175,8 +174,35 @@
     text-decoration: none;
     white-space: nowrap;
   }
-  .section-nav a:not(.brand):hover { color: var(--text-primary); background: rgb(223 235 237 / 0.7); }
-  .section-nav a[aria-current='true'] { background: var(--accent-primary); color: #fff; }
+  .section-links a:hover { color: var(--text-primary); background: rgb(223 235 237 / 0.7); }
+  .section-links a[aria-current='true'] { background: var(--accent-primary); color: #fff; }
+
+  /* Sélecteur de langue : deux liens vers les deux pages générées ; filet en miroir de celui du logo. */
+  .lang-switch {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 2px;
+    margin-inline-start: 20px;
+    padding: 3px;
+    border-radius: 999px;
+    background: #f3f0eb;
+  }
+  .lang-switch::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: -10px; inline-size: 1px; background: rgb(94 114 120 / 0.25); }
+  .lang-switch a {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    color: #42555c;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease-out, background-color 0.15s ease-out;
+  }
+  .lang-switch a:hover { color: #111d21; }
+  /* #6B655B ne fait que 4,14:1 sur ce fond à 12px : texte actif foncé d'un cran pour tenir AA (5,3:1). */
+  .lang-switch a[aria-current='page'] { background: rgb(107 101 91 / 0.16); color: #5a554c; font-weight: 600; }
+  .lang-switch a:focus-visible { outline: 2px solid #6b655b; outline-offset: 2px; }
 
   .section { padding-block-end: 3.5rem; }
   main { padding-block-end: 1rem; }
@@ -570,7 +596,7 @@
 /* ---------- mouvement : seulement si l'utilisateur ne le refuse pas ---------- */
 @layer motion {
   @media (prefers-reduced-motion: reduce) {
-    .contact-popover, .section-nav, .card, .card-preview { transition-duration: 0.01ms !important; }
+    .contact-popover, .section-nav, .card, .card-preview, .lang-switch a { transition-duration: 0.01ms !important; }
     .cert-arrow { transition: none; }
     .chat-panel, .chat-panel::backdrop { transition-duration: 0.01ms !important; }
     .chat-message.is-waiting::after, .chat-message.is-streaming::after { animation: none; }

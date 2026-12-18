@@ -18,10 +18,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><!-- TODO(content): meta.title -->{{ meta.title }}</title>
 <meta name="description" content="<!-- TODO(content): meta.description -->{{ meta.description }}">
-<link rel="canonical" href="{{ meta.siteUrl }}/">
+<link rel="canonical" href="{{ meta.siteUrl }}{{ meta.path }}">
+<link rel="alternate" hreflang="fr" href="{{ meta.siteUrl }}/">
+<link rel="alternate" hreflang="en" href="{{ meta.siteUrl }}/en.html">
+<link rel="alternate" hreflang="x-default" href="{{ meta.siteUrl }}/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{{ meta.locale }}">
-<meta property="og:url" content="{{ meta.siteUrl }}/">
+<meta property="og:url" content="{{ meta.siteUrl }}{{ meta.path }}">
 <meta property="og:site_name" content="{{ identity.name }}">
 <meta property="og:title" content="{{ meta.title }}">
 <meta property="og:description" content="{{ meta.description }}">
@@ -40,7 +43,7 @@
 </head>
 <body>
 
-<a class="skip-link" href="#contenu">Aller au contenu</a>
+<a class="skip-link" href="#contenu">{{ ui.skipLink }}</a>
 
 <div class="layout">
 
@@ -50,14 +53,18 @@
   <div class="content-col">
 
     <header class="site-header">
-      <nav class="section-nav" aria-label="Sections">
-        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuikoo, retour en haut" width="41" height="30"></a>
+      <nav class="section-nav" aria-label="{{ ui.navLabel }}">
+        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="{{ ui.logoAlt }}" width="41" height="30"></a>
         <div class="section-links">
-          <a href="#a-propos">À propos</a>
-          <a href="#projets">Projets</a>
-          <a href="#etudes">Études</a>
-          <a href="#experience">Expérience</a>
-          <a href="#certifications">Certifications</a>
+          <a href="#a-propos">{{ ui.nav.about }}</a>
+          <a href="#projets">{{ ui.nav.projects }}</a>
+          <a href="#etudes">{{ ui.nav.education }}</a>
+          <a href="#experience">{{ ui.nav.experience }}</a>
+          <a href="#certifications">{{ ui.nav.certifications }}</a>
+        </div>
+        <div class="lang-switch" role="group" aria-label="{{ ui.langLabel }}">
+          <a href="./" hreflang="fr" lang="fr" aria-current="{{ ui.frCurrent }}">FR</a>
+          <a href="en.html" hreflang="en" lang="en" aria-current="{{ ui.enCurrent }}">EN</a>
         </div>
       </nav>
     </header>
@@ -72,10 +79,10 @@
         <p class="lead">{{ . }}</p>
         </template>
         <div class="contact-menu">
-          <button type="button" class="button" popovertarget="contact-popover">Me contacter <span aria-hidden="true">▾</span></button>
+          <button type="button" class="button" popovertarget="contact-popover">{{ ui.contact }} <span aria-hidden="true">▾</span></button>
           <div id="contact-popover" class="contact-popover" popover="auto">
-            <button type="button" class="contact-item" data-copy="{{ contact.items.0.label }}">
-              <span class="contact-item-text"><span class="contact-item-label">Copier l'e-mail</span><small>{{ contact.items.0.label }}</small></span>
+            <button type="button" class="contact-item" data-copy="{{ contact.items.0.label }}" data-copied-label="{{ ui.copied }}" data-copied-status="{{ ui.copiedStatus }}">
+              <span class="contact-item-text"><span class="contact-item-label">{{ ui.copyEmail }}</span><small>{{ contact.items.0.label }}</small></span>
               <svg class="contact-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
             </button>
             <a class="contact-item" href="{{ contact.items.1.href }}" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">LinkedIn</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
@@ -86,7 +93,7 @@
       </section>
 
       <section id="projets" class="section" aria-labelledby="projets-titre">
-        <h2 id="projets-titre">Projets</h2>
+        <h2 id="projets-titre">{{ ui.nav.projects }}</h2>
         <div class="cards">
           <!-- TODO(content): projects[] -->
           <template data-each="projects">
@@ -100,7 +107,7 @@
       </section>
 
       <section id="etudes" class="section" aria-labelledby="etudes-titre">
-        <h2 id="etudes-titre">Études</h2>
+        <h2 id="etudes-titre">{{ ui.nav.education }}</h2>
         <div class="cards">
           <!-- TODO(content): education[] -->
           <template data-each="education">
@@ -114,7 +121,7 @@
       </section>
 
       <section id="experience" class="section" aria-labelledby="experience-titre">
-        <h2 id="experience-titre">Expérience</h2>
+        <h2 id="experience-titre">{{ ui.nav.experience }}</h2>
         <div class="cards wide">
           <!-- TODO(content): experience[] -->
           <template data-each="experience">
@@ -133,7 +140,7 @@
       </section>
 
       <section id="certifications" class="section" aria-labelledby="certifications-titre">
-        <h2 id="certifications-titre">Certifications</h2>
+        <h2 id="certifications-titre">{{ ui.nav.certifications }}</h2>
         <div class="cert-box">
           <!-- TODO(content): certifications[] -->
           <template data-each="certifications">
@@ -162,16 +169,16 @@
   <dialog class="chat-panel" id="chat-panel" tabindex="-1" aria-labelledby="chat-title">
 
     <header class="chat-header">
-      <h2 id="chat-title">Wags · Assistant en direct</h2>
-      <p class="chat-status"><span class="status-dot" aria-hidden="true"></span>En ligne</p>
-      <button type="button" class="chat-close" commandfor="chat-panel" command="close" aria-label="Fermer la conversation">
+      <h2 id="chat-title">{{ ui.chatTitle }}</h2>
+      <p class="chat-status"><span class="status-dot" aria-hidden="true"></span>{{ ui.online }}</p>
+      <button type="button" class="chat-close" commandfor="chat-panel" command="close" aria-label="{{ ui.chatClose }}">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </button>
     </header>
 
-    <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation avec Wags">
+    <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="{{ ui.chatLog }}">
       <!-- TODO(content): chat.welcome[] -->
       <template data-each="chat.welcome">
       <div class="chat-message agent">{{ . }}</div>
@@ -186,10 +193,10 @@
           type="text"
           id="chat-input"
           placeholder="{{ chat.placeholder }}"
-          aria-label="Ton message"
+          aria-label="{{ ui.chatInput }}"
           maxlength="2000"
         >
-        <button type="submit" aria-label="Envoyer">
+        <button type="submit" aria-label="{{ ui.chatSend }}">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.2 15 12 3.3 13.8z"/>
           </svg>
@@ -207,7 +214,7 @@
       <circle cx="9" cy="14.5" r="1" fill="currentColor"/>
       <circle cx="15" cy="14.5" r="1" fill="currentColor"/>
     </svg>
-    Wags · IA
+    {{ ui.chatPill }}
   </button>
 
 </div>

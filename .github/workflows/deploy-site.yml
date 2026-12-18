@@ -135,14 +135,16 @@ jobs:
       - name: Sync site to S3 (assets, 1h cache)
         run: |
           aws s3 sync site/ "s3://rr-djuikoo-site" --delete --no-progress \
-            --exclude "index.html" \
+            --exclude "index.html" --exclude "en.html" \
             --cache-control "public, max-age=3600"
 
-      - name: Upload index.html (no-cache)
+      - name: Upload index.html and en.html (no-cache)
         run: |
-          aws s3 cp site/index.html "s3://rr-djuikoo-site/index.html" \
-            --cache-control "no-cache, no-store, must-revalidate" \
-            --content-type "text/html; charset=utf-8"
+          for page in index.html en.html; do
+            aws s3 cp "site/$page" "s3://rr-djuikoo-site/$page" \
+              --cache-control "no-cache, no-store, must-revalidate" \
+              --content-type "text/html; charset=utf-8"
+          done
 
       - name: Verify S3 integrity
         run: |
