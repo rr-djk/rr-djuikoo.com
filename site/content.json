@@ -13,8 +13,12 @@
     "title": "Étudiant en informatique à l'UQAM"
   },
   "about": {
-    "tagline": "Étudiant en informatique à l'UQAM · Cloud AWS, DevSecOps & IA",
-    "intro": "Passionné par l'architecture cloud, l'automatisation et le développement de systèmes performants. Je conçois des infrastructures résilientes et des applications intelligentes.",
+    "tagline": "Étudiant en informatique à l'UQAM",
+    "intro": [
+      "Salut, moi c'est Roger. Bienvenue sur mon portfolio. Juste à droite, tu as Wags 😉, mon assistant sur la plateforme. Si tu veux en savoir plus sur un projet ou un détail de mon parcours, demande-lui, il pourra probablement te répondre.",
+      "Ce que je fais ? Je travaille sur du logiciel, tout simplement. Ces derniers temps, je m'intéresse particulièrement à la sécurité des pipelines CI/CD, au déploiement sur AWS, au développement d'agents d'IA et, de plus en plus, à la conteneurisation.",
+      "Et en dehors de l'informatique ? J'ai une vie ennuyeuse. Je fais un peu plus d'informatique (des événements tech surtout), du gym et du jiu-jitsu brésilien."
+    ],
     "paragraphs": [
       "Salut !",
       "**Prénom :** Roger",
@@ -227,7 +231,7 @@
   },
   "chat": {
     "welcome": [
-      "Bonjour ! Je suis Wags, l'assistant virtuel de Roger. Comment puis-je vous aider aujourd'hui ?"
+      "Bonjour, je suis Wags.\nL'assistant virtuel responsable de ce portfolio. Comment puis-je vous aider aujourd'hui ?"
     ],
     "placeholder": "Posez une question à Wags...",
     "bubbleHint": "Besoin d'aide ?"

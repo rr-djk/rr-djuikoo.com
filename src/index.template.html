@@ -52,11 +52,13 @@
     <header class="site-header">
       <nav class="section-nav" aria-label="Sections">
         <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuikoo, retour en haut" width="41" height="30"></a>
-        <a href="#a-propos">À propos</a>
-        <a href="#projets">Projets</a>
-        <a href="#etudes">Études</a>
-        <a href="#experience">Expérience</a>
-        <a href="#certifications">Certifications</a>
+        <div class="section-links">
+          <a href="#a-propos">À propos</a>
+          <a href="#projets">Projets</a>
+          <a href="#etudes">Études</a>
+          <a href="#experience">Expérience</a>
+          <a href="#certifications">Certifications</a>
+        </div>
       </nav>
     </header>
 
@@ -65,7 +67,10 @@
       <section id="a-propos" class="section hero" aria-labelledby="a-propos-titre">
         <h1 id="a-propos-titre"><!-- TODO(content): identity.name -->{{ identity.name }}</h1>
         <p class="tagline"><!-- TODO(content): about.tagline -->{{ about.tagline }}</p>
-        <p class="lead"><!-- TODO(content): about.intro -->{{ about.intro }}</p>
+        <!-- TODO(content): about.intro[] -->
+        <template data-each="about.intro">
+        <p class="lead">{{ . }}</p>
+        </template>
         <div class="contact-menu">
           <button type="button" class="button" popovertarget="contact-popover">Me contacter <span aria-hidden="true">▾</span></button>
           <div id="contact-popover" class="contact-popover" popover="auto">
@@ -133,8 +138,11 @@
           <!-- TODO(content): certifications[] -->
           <template data-each="certifications">
           <article class="cert">
-            <h3><a class="card-link" href="{{ href }}" target="_blank" rel="noopener">{{ name }}</a></h3>
-            <p>{{ org }} · {{ date }}</p>
+            <div class="cert-text">
+              <h3><a class="card-link" href="{{ href }}" target="_blank" rel="noopener noreferrer">{{ name }}</a></h3>
+              <p>{{ org }} · {{ date }}</p>
+            </div>
+            <span class="cert-arrow" aria-hidden="true">↗</span>
           </article>
           </template>
         </div>

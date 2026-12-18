@@ -137,8 +137,9 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    inline-size: fit-content;
-    max-inline-size: 100%;
+    inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: 6px;
     border: 1px solid rgb(94 114 120 / 0.2);
     border-radius: 999px;
@@ -151,6 +152,7 @@
   @container section-nav scroll-state(stuck: top) {
     .section-nav { background: rgb(255 255 255 / 0.94); box-shadow: 0 8px 24px rgb(17 29 33 / 0.08); }
   }
+  .section-nav::-webkit-scrollbar { display: none; }
   .section-nav .brand {
     display: flex;
     align-items: center;
@@ -161,6 +163,8 @@
     block-size: 30px;
   }
   .section-nav .brand img { block-size: 30px; inline-size: auto; }
+  /* min-inline-size: les liens ne se compriment jamais, la pilule défile plutôt (mobile). */
+  .section-links { flex: 1; display: flex; align-items: center; justify-content: space-between; min-inline-size: max-content; }
   .section-nav a:not(.brand) {
     flex-shrink: 0;
     padding: 0.36rem 0.95rem;
@@ -181,12 +185,6 @@
   @media (max-width: 899.98px) {
     body { padding-block-end: 5.5rem; }
     .content-col { padding-block-start: 16px; }
-    .section-nav {
-      inline-size: auto;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .section-nav::-webkit-scrollbar { display: none; }
   }
 
   /* --- desktop : le panneau Wags est fixe à droite, le contenu lui laisse la place --- */
@@ -203,6 +201,7 @@
   .hero h1 { font-size: clamp(2.4rem, 1.2rem + 2.6vw, 3.25rem); letter-spacing: -0.025em; line-height: 1.05; }
   .tagline { margin-block-start: 0.7rem; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.2rem); color: var(--text-secondary); }
   .lead { max-inline-size: 44rem; margin-block-start: 1.2rem; font-size: 1rem; line-height: 1.65; color: var(--text-secondary); }
+  .lead + .lead { margin-block-start: 0.9rem; }
 
   .section h2 {
     margin-block-end: 1.5rem;
@@ -261,6 +260,11 @@
   .cert {
     --cert-color: var(--accent-primary);
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
     padding: 1.1rem 1.25rem 1.1rem 1.5rem;
     background: linear-gradient(90deg, color-mix(in srgb, var(--cert-color) 10%, transparent), transparent 60%);
   }
@@ -271,6 +275,9 @@
   .cert p { margin-block-start: 0.25rem; font-size: 0.88rem; color: var(--text-secondary); }
   .cert:has(.card-link:focus-visible) { outline: 2px solid var(--accent-primary); outline-offset: -3px; }
   .cert:has(.card-link:hover) { background-color: rgb(255 255 255 / 0.6); }
+  .cert-arrow { flex-shrink: 0; color: var(--accent-primary); font-size: 1.15rem; line-height: 1; transition: transform 180ms ease; }
+  .cert:has(.card-link:hover) .cert-arrow,
+  .cert:has(.card-link:focus-visible) .cert-arrow { transform: translate(2px, -2px); }
 
   .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -564,6 +571,7 @@
 @layer motion {
   @media (prefers-reduced-motion: reduce) {
     .contact-popover, .section-nav, .card, .card-preview { transition-duration: 0.01ms !important; }
+    .cert-arrow { transition: none; }
     .chat-panel, .chat-panel::backdrop { transition-duration: 0.01ms !important; }
     .chat-message.is-waiting::after, .chat-message.is-streaming::after { animation: none; }
     .chat-message.is-waiting::after { inline-size: 3ch; }

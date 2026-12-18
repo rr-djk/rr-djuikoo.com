@@ -53,11 +53,13 @@
     <header class="site-header">
       <nav class="section-nav" aria-label="Sections">
         <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuikoo, retour en haut" width="41" height="30"></a>
-        <a href="#a-propos">À propos</a>
-        <a href="#projets">Projets</a>
-        <a href="#etudes">Études</a>
-        <a href="#experience">Expérience</a>
-        <a href="#certifications">Certifications</a>
+        <div class="section-links">
+          <a href="#a-propos">À propos</a>
+          <a href="#projets">Projets</a>
+          <a href="#etudes">Études</a>
+          <a href="#experience">Expérience</a>
+          <a href="#certifications">Certifications</a>
+        </div>
       </nav>
     </header>
 
@@ -65,8 +67,10 @@
 
       <section id="a-propos" class="section hero" aria-labelledby="a-propos-titre">
         <h1 id="a-propos-titre">Roger Djuikoo</h1>
-        <p class="tagline">Étudiant en informatique à l&#39;UQAM · Cloud AWS, DevSecOps &amp; IA</p>
-        <p class="lead">Passionné par l&#39;architecture cloud, l&#39;automatisation et le développement de systèmes performants. Je conçois des infrastructures résilientes et des applications intelligentes.</p>
+        <p class="tagline">Étudiant en informatique à l&#39;UQAM</p>
+        <p class="lead">Salut, moi c&#39;est Roger. Bienvenue sur mon portfolio. Juste à droite, tu as Wags 😉, mon assistant sur la plateforme. Si tu veux en savoir plus sur un projet ou un détail de mon parcours, demande-lui, il pourra probablement te répondre.</p>
+        <p class="lead">Ce que je fais ? Je travaille sur du logiciel, tout simplement. Ces derniers temps, je m&#39;intéresse particulièrement à la sécurité des pipelines CI/CD, au déploiement sur AWS, au développement d&#39;agents d&#39;IA et, de plus en plus, à la conteneurisation.</p>
+        <p class="lead">Et en dehors de l&#39;informatique ? J&#39;ai une vie ennuyeuse. Je fais un peu plus d&#39;informatique (des événements tech surtout), du gym et du jiu-jitsu brésilien.</p>
         <div class="contact-menu">
           <button type="button" class="button" popovertarget="contact-popover">Me contacter <span aria-hidden="true">▾</span></button>
           <div id="contact-popover" class="contact-popover" popover="auto">
@@ -134,12 +138,18 @@
         <h2 id="certifications-titre">Certifications</h2>
         <div class="cert-box">
           <article class="cert">
-            <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/24DCA8893AE340CF?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener">GitHub Advanced Security</a></h3>
-            <p>Microsoft · Juillet 2026</p>
+            <div class="cert-text">
+              <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/24DCA8893AE340CF?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener noreferrer">GitHub Advanced Security</a></h3>
+              <p>Microsoft · Juillet 2026</p>
+            </div>
+            <span class="cert-arrow" aria-hidden="true">↗</span>
           </article>
           <article class="cert">
-            <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/AD5CEE405D23B599?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener">Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)</a></h3>
-            <p>Microsoft · Juin 2026</p>
+            <div class="cert-text">
+              <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/AD5CEE405D23B599?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener noreferrer">Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)</a></h3>
+              <p>Microsoft · Juin 2026</p>
+            </div>
+            <span class="cert-arrow" aria-hidden="true">↗</span>
           </article>
         </div>
       </section>
@@ -168,7 +178,8 @@
     </header>
 
     <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation avec Wags">
-      <div class="chat-message agent">Bonjour ! Je suis Wags, l&#39;assistant virtuel de Roger. Comment puis-je vous aider aujourd&#39;hui ?</div>
+      <div class="chat-message agent">Bonjour, je suis Wags.
+L&#39;assistant virtuel responsable de ce portfolio. Comment puis-je vous aider aujourd&#39;hui ?</div>
       <!-- Chat messages are injected here dynamically by main.js -->
     </div>
 
