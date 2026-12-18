@@ -67,13 +67,13 @@
     --chat-width: clamp(340px, 30.4vw, 480px);
     --chat-inset: 2.2vw;
     --chat-gap: 4.2vw;
-    --nav-top: 38px;
   }
 }
 
 /* ---------- base ---------- */
 @layer base {
-  html { scroll-padding-block-start: 6rem; }
+  /* 12px (haut) + 48px (pilule) + 16px : une ancre ou un focus clavier ne finit jamais sous la pilule. */
+  html { scroll-padding-block-start: 76px; }
   @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
   }
@@ -120,14 +120,16 @@
 
 /* ---------- layout ---------- */
 @layer layout {
-  .content-col { padding-inline: var(--page-gutter); }
+  /* overflow-anchor: le parent direct de l'élément sticky ne doit pas ancrer le défilement. */
+  .content-col { padding-inline: var(--page-gutter); padding-block-start: 38px; overflow-anchor: none; }
 
-  /* L'en-tête colle en haut : son padding scrolle, la pilule s'arrête à 16px. */
+  /* L'en-tête sticky est un conteneur scroll-state : la pilule lit son état « collé » en CSS pur. */
   .site-header {
     position: sticky;
-    inset-block-start: calc(16px - var(--nav-top));
-    z-index: 3;
-    padding-block-start: var(--nav-top);
+    inset-block-start: 12px;
+    z-index: 20;
+    container-type: scroll-state;
+    container-name: section-nav;
     pointer-events: none;
   }
   .section-nav {
@@ -138,12 +140,16 @@
     inline-size: fit-content;
     max-inline-size: 100%;
     padding: 6px;
-    border: 1px solid var(--hairline);
+    border: 1px solid rgb(94 114 120 / 0.2);
     border-radius: 999px;
-    background: var(--surface);
-    box-shadow: var(--shadow-soft);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: rgb(255 255 255 / 0.85);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+  }
+  /* Collée en haut : plus opaque et légèrement décollée. Sans scroll-state, le style de repos suffit. */
+  @container section-nav scroll-state(stuck: top) {
+    .section-nav { background: rgb(255 255 255 / 0.94); box-shadow: 0 8px 24px rgb(17 29 33 / 0.08); }
   }
   .section-nav .brand {
     display: flex;
@@ -169,12 +175,12 @@
   .section-nav a[aria-current='true'] { background: var(--accent-primary); color: #fff; }
 
   .section { padding-block-end: 3.5rem; }
-  main { padding-block-end: 4rem; }
+  main { padding-block-end: 1rem; }
 
   /* --- mobile / tablette : document vertical --- */
   @media (max-width: 899.98px) {
     body { padding-block-end: 5.5rem; }
-    .site-header { --nav-top: 16px; }
+    .content-col { padding-block-start: 16px; }
     .section-nav {
       inline-size: auto;
       overflow-x: auto;
@@ -207,7 +213,8 @@
 
   .cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .cards.wide { grid-template-columns: 1fr; }
-  .card {
+  .card,
+  .cert-box {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -243,24 +250,89 @@
   .card-link:focus-visible { outline: none; }
   .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 
-  .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: auto; padding-block-start: 0.6rem; }
-  .tags li {
-    padding: 0.12rem 0.65rem;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 999px;
-    font-size: 0.78rem;
-    line-height: 1.5;
-    color: var(--text-secondary);
-  }
-  /* shortcut: la carte n'affiche que 2 étiquettes (la liste complète reste dans profile.mjs et chez Wags) ; à lever si on veut tout montrer. */
-  .tags li:nth-child(n + 3) { display: none; }
   .bullets { margin-block-start: 0.4rem; padding-inline-start: 1.1rem; list-style: disc; font-size: 0.92rem; color: var(--text-secondary); }
   .bullets li + li { margin-block-start: 0.3rem; }
   .bullets li::marker { color: var(--accent-secondary); }
 
-  .contact-list { display: grid; gap: 0.9rem; font-size: 1.05rem; }
-  .contact-prefix { display: inline-block; min-inline-size: 6.5rem; font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
-  .site-footer { margin-block-start: 3rem; padding-block-start: 1rem; border-block-start: 1px solid var(--hairline); font-size: 0.85rem; color: var(--text-secondary); }
+  .site-footer { margin-block: 1rem 0; padding-block: 1rem 2.5rem; border-block-start: 1px solid var(--hairline); font-size: 0.85rem; color: var(--text-secondary); }
+
+  /* Certifications : une seule boîte ; chaque certificat a son liseré latéral et son halo. */
+  .cert-box { display: block; padding: 0; overflow: hidden; }
+  .cert {
+    --cert-color: var(--accent-primary);
+    position: relative;
+    padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--cert-color) 10%, transparent), transparent 60%);
+  }
+  .cert:nth-child(even) { --cert-color: var(--accent-secondary); }
+  .cert::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 3px; background: var(--cert-color); }
+  .cert + .cert { border-block-start: 1px solid var(--hairline); }
+  .cert h3 { font-size: 1.1rem; }
+  .cert p { margin-block-start: 0.25rem; font-size: 0.88rem; color: var(--text-secondary); }
+  .cert:has(.card-link:focus-visible) { outline: 2px solid var(--accent-primary); outline-offset: -3px; }
+  .cert:has(.card-link:hover) { background-color: rgb(255 255 255 / 0.6); }
+
+  .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Bouton « Me contacter » et son popover (Popover API : Échap et clic extérieur natifs). */
+  .contact-menu { margin-block-start: 1.6rem; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-primary);
+    color: #fff;
+    font-weight: 500;
+    anchor-name: --contact-trigger;
+  }
+  .button:hover { background: #184b58; }
+  .contact-popover {
+    position-anchor: --contact-trigger;
+    /* Sans anchor positioning, le navigateur garde son placement par défaut (menu centré). */
+    inset: auto;
+    inset-block-start: calc(anchor(bottom) + 8px);
+    inset-inline-start: anchor(left);
+    position-try-fallbacks: flip-block;
+    inline-size: min(18rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 6px;
+    border: 1px solid rgb(94 114 120 / 0.22);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.94);
+    color: var(--text-primary);
+    box-shadow: 0 12px 32px rgb(17 29 33 / 0.10);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.15s ease-out, translate 0.15s ease-out, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+  }
+  .contact-popover:popover-open { opacity: 1; translate: 0; @starting-style { opacity: 0; translate: 0 -4px; } }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+    text-align: start;
+    text-decoration: none;
+  }
+  .contact-item + .contact-item { border-block-start: 1px solid rgb(94 114 120 / 0.18); border-start-start-radius: 0; border-start-end-radius: 0; }
+  .contact-item:hover { background: rgb(223 235 237 / 0.6); }
+  .contact-item:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
+  .contact-item-text { display: grid; }
+  .contact-item small { font-size: 0.78rem; color: var(--text-secondary); }
+  .contact-item-icon { inline-size: 1.1rem; block-size: 1.1rem; color: var(--accent-primary); }
+  .contact-item-arrow { color: var(--accent-primary); }
 }
 
 /* ---------- Wags ---------- */
@@ -491,6 +563,7 @@
 /* ---------- mouvement : seulement si l'utilisateur ne le refuse pas ---------- */
 @layer motion {
   @media (prefers-reduced-motion: reduce) {
+    .contact-popover, .section-nav, .card, .card-preview { transition-duration: 0.01ms !important; }
     .chat-panel, .chat-panel::backdrop { transition-duration: 0.01ms !important; }
     .chat-message.is-waiting::after, .chat-message.is-streaming::after { animation: none; }
     .chat-message.is-waiting::after { inline-size: 3ch; }

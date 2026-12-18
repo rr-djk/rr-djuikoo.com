@@ -51,13 +51,12 @@
 
     <header class="site-header">
       <nav class="section-nav" aria-label="Sections">
-        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuiko’o, retour en haut" width="41" height="30"></a>
+        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuikoo, retour en haut" width="41" height="30"></a>
         <a href="#a-propos">À propos</a>
         <a href="#projets">Projets</a>
         <a href="#etudes">Études</a>
         <a href="#experience">Expérience</a>
         <a href="#certifications">Certifications</a>
-        <a href="#contact">Contact</a>
       </nav>
     </header>
 
@@ -67,6 +66,18 @@
         <h1 id="a-propos-titre"><!-- TODO(content): identity.name -->{{ identity.name }}</h1>
         <p class="tagline"><!-- TODO(content): about.tagline -->{{ about.tagline }}</p>
         <p class="lead"><!-- TODO(content): about.intro -->{{ about.intro }}</p>
+        <div class="contact-menu">
+          <button type="button" class="button" popovertarget="contact-popover">Me contacter <span aria-hidden="true">▾</span></button>
+          <div id="contact-popover" class="contact-popover" popover="auto">
+            <button type="button" class="contact-item" data-copy="{{ contact.items.0.label }}">
+              <span class="contact-item-text"><span class="contact-item-label">Copier l'e-mail</span><small>{{ contact.items.0.label }}</small></span>
+              <svg class="contact-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+            </button>
+            <a class="contact-item" href="{{ contact.items.1.href }}" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">LinkedIn</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
+            <a class="contact-item" href="{{ contact.items.2.href }}" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">GitHub</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <p class="visually-hidden" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="projets" class="section" aria-labelledby="projets-titre">
@@ -78,11 +89,6 @@
             <img class="card-preview" src="{{ preview }}" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="{{ links.0.href }}" target="_blank" rel="noopener">{{ name }}</a></h3>
             <p>{{ summary }}</p>
-            <ul class="tags">
-              <template data-each="tech">
-              <li>{{ . }}</li>
-              </template>
-            </ul>
           </article>
           </template>
         </div>
@@ -123,31 +129,22 @@
 
       <section id="certifications" class="section" aria-labelledby="certifications-titre">
         <h2 id="certifications-titre">Certifications</h2>
-        <div class="cards">
+        <div class="cert-box">
           <!-- TODO(content): certifications[] -->
           <template data-each="certifications">
-          <article class="card">
+          <article class="cert">
             <h3><a class="card-link" href="{{ href }}" target="_blank" rel="noopener">{{ name }}</a></h3>
-            <p>{{ org }}</p>
-            <p class="meta">{{ date }}</p>
+            <p>{{ org }} · {{ date }}</p>
           </article>
           </template>
         </div>
       </section>
 
-      <section id="contact" class="section" aria-labelledby="contact-titre">
-        <h2 id="contact-titre">Contact</h2>
-        <ul class="contact-list">
-          <template data-each="contact.items">
-          <li><span class="contact-prefix">{{ prefix }}</span> <a href="{{ href }}" target="_blank" rel="noopener">{{ label }}</a></li>
-          </template>
-        </ul>
-        <footer class="site-footer">
-          <p>© {{ identity.name }} · {{ identity.title }}</p>
-        </footer>
-      </section>
-
     </main>
+
+    <footer class="site-footer">
+      <p>© {{ identity.name }}</p>
+    </footer>
 
   </div>
 

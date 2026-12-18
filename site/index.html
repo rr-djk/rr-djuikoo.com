@@ -17,22 +17,22 @@
   form-action 'self';
 ">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roger Djuiko’o | Portfolio</title>
-<meta name="description" content="Portfolio de Roger Djuiko’o, étudiant en informatique à l&#39;UQAM.">
+<title>Roger Djuikoo | Portfolio</title>
+<meta name="description" content="Portfolio de Roger Djuikoo, étudiant en informatique à l&#39;UQAM.">
 <link rel="canonical" href="https://rr-djuikoo.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:url" content="https://rr-djuikoo.com/">
-<meta property="og:site_name" content="Roger Djuiko’o">
-<meta property="og:title" content="Roger Djuiko’o | Portfolio">
-<meta property="og:description" content="Portfolio de Roger Djuiko’o, étudiant en informatique à l&#39;UQAM.">
+<meta property="og:site_name" content="Roger Djuikoo">
+<meta property="og:title" content="Roger Djuikoo | Portfolio">
+<meta property="og:description" content="Portfolio de Roger Djuikoo, étudiant en informatique à l&#39;UQAM.">
 <meta property="og:image" content="https://rr-djuikoo.com/assets/og-image.jpg">
-<meta property="og:image:alt" content="Roger Djuiko’o, étudiant en informatique à l&#39;UQAM">
+<meta property="og:image:alt" content="Roger Djuikoo, étudiant en informatique à l&#39;UQAM">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Roger Djuiko’o | Portfolio">
-<meta name="twitter:description" content="Portfolio de Roger Djuiko’o, étudiant en informatique à l&#39;UQAM.">
+<meta name="twitter:title" content="Roger Djuikoo | Portfolio">
+<meta name="twitter:description" content="Portfolio de Roger Djuikoo, étudiant en informatique à l&#39;UQAM.">
 <meta name="twitter:image" content="https://rr-djuikoo.com/assets/og-image.jpg">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -52,22 +52,33 @@
 
     <header class="site-header">
       <nav class="section-nav" aria-label="Sections">
-        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuiko’o, retour en haut" width="41" height="30"></a>
+        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuikoo, retour en haut" width="41" height="30"></a>
         <a href="#a-propos">À propos</a>
         <a href="#projets">Projets</a>
         <a href="#etudes">Études</a>
         <a href="#experience">Expérience</a>
         <a href="#certifications">Certifications</a>
-        <a href="#contact">Contact</a>
       </nav>
     </header>
 
     <main id="contenu">
 
       <section id="a-propos" class="section hero" aria-labelledby="a-propos-titre">
-        <h1 id="a-propos-titre">Roger Djuiko’o</h1>
+        <h1 id="a-propos-titre">Roger Djuikoo</h1>
         <p class="tagline">Étudiant en informatique à l&#39;UQAM · Cloud AWS, DevSecOps &amp; IA</p>
         <p class="lead">Passionné par l&#39;architecture cloud, l&#39;automatisation et le développement de systèmes performants. Je conçois des infrastructures résilientes et des applications intelligentes.</p>
+        <div class="contact-menu">
+          <button type="button" class="button" popovertarget="contact-popover">Me contacter <span aria-hidden="true">▾</span></button>
+          <div id="contact-popover" class="contact-popover" popover="auto">
+            <button type="button" class="contact-item" data-copy="rr_djuikoo@outlook.com">
+              <span class="contact-item-text"><span class="contact-item-label">Copier l'e-mail</span><small>rr_djuikoo@outlook.com</small></span>
+              <svg class="contact-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+            </button>
+            <a class="contact-item" href="https://www.linkedin.com/in/rr-djuikoo/" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">LinkedIn</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
+            <a class="contact-item" href="https://github.com/rr-djk" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">GitHub</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <p class="visually-hidden" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="projets" class="section" aria-labelledby="projets-titre">
@@ -76,40 +87,17 @@
           <article class="card">
             <img class="card-preview" src="assets/previews/rr-djuikoo.com.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="https://github.com/rr-djk/rr-djuikoo.com" target="_blank" rel="noopener">rr-djuikoo.com</a></h3>
-            <p>Portfolio &amp; infrastructure cloud automatisée.</p>
-            <ul class="tags">
-              <li>AWS</li>
-              <li>Terraform</li>
-              <li>CloudFront</li>
-              <li>Lambda</li>
-              <li>DynamoDB</li>
-              <li>Bedrock</li>
-            </ul>
+            <p>Ce portfolio et son assistant IA interactif.</p>
           </article>
           <article class="card">
             <img class="card-preview" src="assets/previews/MyAm.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="https://github.com/MyAm-org/MyAm" target="_blank" rel="noopener">MyAm</a></h3>
-            <p>Application mobile de numérisation intelligente.</p>
-            <ul class="tags">
-              <li>Flutter</li>
-              <li>Spring Boot</li>
-              <li>Java</li>
-              <li>PostgreSQL</li>
-              <li>Docker</li>
-              <li>GitHub Actions</li>
-            </ul>
+            <p>Application mobile de scan et de repérage d&#39;allergènes.</p>
           </article>
           <article class="card">
             <img class="card-preview" src="assets/previews/tsp_solver.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
             <h3><a class="card-link" href="https://github.com/rr-djk/tsp_solver" target="_blank" rel="noopener">TSP Solver</a></h3>
-            <p>Solveur haute performance du problème du voyageur du commerce.</p>
-            <ul class="tags">
-              <li>C++23</li>
-              <li>Google Test</li>
-              <li>Valgrind</li>
-              <li>Docker</li>
-              <li>GitHub Actions</li>
-            </ul>
+            <p>Programme expérimental de résolution du problème du voyageur de commerce.</p>
           </article>
         </div>
       </section>
@@ -144,33 +132,23 @@
 
       <section id="certifications" class="section" aria-labelledby="certifications-titre">
         <h2 id="certifications-titre">Certifications</h2>
-        <div class="cards">
-          <article class="card">
+        <div class="cert-box">
+          <article class="cert">
             <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/24DCA8893AE340CF?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener">GitHub Advanced Security</a></h3>
-            <p>Microsoft</p>
-            <p class="meta">Juillet 2026</p>
+            <p>Microsoft · Juillet 2026</p>
           </article>
-          <article class="card">
+          <article class="cert">
             <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/AD5CEE405D23B599?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener">Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)</a></h3>
-            <p>Microsoft</p>
-            <p class="meta">Juin 2026</p>
+            <p>Microsoft · Juin 2026</p>
           </article>
         </div>
       </section>
 
-      <section id="contact" class="section" aria-labelledby="contact-titre">
-        <h2 id="contact-titre">Contact</h2>
-        <ul class="contact-list">
-          <li><span class="contact-prefix">Courriel</span> <a href="mailto:rr_djuikoo@outlook.com" target="_blank" rel="noopener">rr_djuikoo@outlook.com</a></li>
-          <li><span class="contact-prefix">LinkedIn</span> <a href="https://www.linkedin.com/in/rr-djuikoo/" target="_blank" rel="noopener">linkedin.com/in/rr-djuikoo</a></li>
-          <li><span class="contact-prefix">GitHub</span> <a href="https://github.com/rr-djk" target="_blank" rel="noopener">github.com/rr-djk</a></li>
-        </ul>
-        <footer class="site-footer">
-          <p>© Roger Djuiko’o · Étudiant en informatique à l&#39;UQAM</p>
-        </footer>
-      </section>
-
     </main>
+
+    <footer class="site-footer">
+      <p>© Roger Djuikoo</p>
+    </footer>
 
   </div>
 

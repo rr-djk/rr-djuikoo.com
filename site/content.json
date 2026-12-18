@@ -1,15 +1,15 @@
 {
   "meta": {
     "lang": "fr",
-    "title": "Roger Djuiko’o | Portfolio",
-    "description": "Portfolio de Roger Djuiko’o, étudiant en informatique à l'UQAM.",
+    "title": "Roger Djuikoo | Portfolio",
+    "description": "Portfolio de Roger Djuikoo, étudiant en informatique à l'UQAM.",
     "siteUrl": "https://rr-djuikoo.com",
     "locale": "fr_CA",
     "image": "/assets/og-image.jpg",
-    "imageAlt": "Roger Djuiko’o, étudiant en informatique à l'UQAM"
+    "imageAlt": "Roger Djuikoo, étudiant en informatique à l'UQAM"
   },
   "identity": {
-    "name": "Roger Djuiko’o",
+    "name": "Roger Djuikoo",
     "title": "Étudiant en informatique à l'UQAM"
   },
   "about": {
@@ -64,7 +64,7 @@
   "projects": [
     {
       "name": "rr-djuikoo.com",
-      "summary": "Portfolio & infrastructure cloud automatisée.",
+      "summary": "Ce portfolio et son assistant IA interactif.",
       "preview": "assets/previews/rr-djuikoo.com.png",
       "figures": [
         {
@@ -98,7 +98,7 @@
     },
     {
       "name": "MyAm",
-      "summary": "Application mobile de numérisation intelligente.",
+      "summary": "Application mobile de scan et de repérage d'allergènes.",
       "preview": "assets/previews/MyAm.png",
       "figures": [
         {
@@ -133,7 +133,7 @@
     },
     {
       "name": "TSP Solver",
-      "summary": "Solveur haute performance du problème du voyageur du commerce.",
+      "summary": "Programme expérimental de résolution du problème du voyageur de commerce.",
       "preview": "assets/previews/tsp_solver.png",
       "figures": [
         {

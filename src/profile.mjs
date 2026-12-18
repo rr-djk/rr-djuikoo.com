@@ -13,19 +13,19 @@
 export default {
   meta: {
     lang: "fr",
-    title: "Roger Djuiko’o | Portfolio",
-    description: "Portfolio de Roger Djuiko’o, étudiant en informatique à l'UQAM.",
+    title: "Roger Djuikoo | Portfolio",
+    description: "Portfolio de Roger Djuikoo, étudiant en informatique à l'UQAM.",
     // Link previews (Open Graph): siteUrl carries no trailing slash and image
     // starts with one, so the two concatenate into an absolute URL. LinkedIn
     // and the other extractors ignore relative image paths.
     siteUrl: "https://rr-djuikoo.com",
     locale: "fr_CA",
     image: "/assets/og-image.jpg",
-    imageAlt: "Roger Djuiko’o, étudiant en informatique à l'UQAM",
+    imageAlt: "Roger Djuikoo, étudiant en informatique à l'UQAM",
   },
 
   identity: {
-    name: "Roger Djuiko’o",
+    name: "Roger Djuikoo",
     title: "Étudiant en informatique à l'UQAM",
   },
 
@@ -70,7 +70,7 @@ export default {
   projects: [
     {
       name: "rr-djuikoo.com",
-      summary: "Portfolio & infrastructure cloud automatisée.",
+      summary: "Ce portfolio et son assistant IA interactif.",
       preview: "assets/previews/rr-djuikoo.com.png",
       figures: [
         { value: "4", label: "analyses de sécurité par modification" },
@@ -86,7 +86,7 @@ export default {
     },
     {
       name: "MyAm",
-      summary: "Application mobile de numérisation intelligente.",
+      summary: "Application mobile de scan et de repérage d'allergènes.",
       preview: "assets/previews/MyAm.png",
       figures: [
         { value: "5", label: "personnes dans l'équipe" },
@@ -103,7 +103,7 @@ export default {
     },
     {
       name: "TSP Solver",
-      summary: "Solveur haute performance du problème du voyageur du commerce.",
+      summary: "Programme expérimental de résolution du problème du voyageur de commerce.",
       preview: "assets/previews/tsp_solver.png",
       figures: [
         { value: "6,15×", label: "plus rapide (197 s → 32 s)" },
