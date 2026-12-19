@@ -108,24 +108,24 @@ describe("motif à retour arrière catastrophique", () => {
 });
 
 describe("plafond d'appels", () => {
-  it("laisse passer 12 appels puis demande de conclure", async () => {
+  it("laisse passer 20 appels puis demande de conclure", async () => {
     const { list_files } = tools();
     const results = [];
-    for (let i = 0; i < 14; i += 1) results.push(await list_files.invoke({ path: "." }));
+    for (let i = 0; i < 22; i += 1) results.push(await list_files.invoke({ path: "." }));
 
     const spent = (r) => r.startsWith("Exploration budget spent");
-    assert.ok(results.slice(0, 12).every((r) => !spent(r)), "un des 12 premiers appels a été refusé");
-    assert.equal(results.findIndex(spent), 12, "le refus n'est pas tombé au 13e appel");
-    assert.match(results[13], /Answer now with what you have already seen/);
+    assert.ok(results.slice(0, 20).every((r) => !spent(r)), "un des 20 premiers appels a été refusé");
+    assert.equal(results.findIndex(spent), 20, "le refus n'est pas tombé au 21e appel");
+    assert.match(results[21], /Answer now with what you have already seen/);
   });
 
   it("le budget épuisé par un outil bloque aussi les deux autres", async () => {
     const made = tools();
-    for (let i = 0; i < 12; i += 1) await made.list_files.invoke({ path: "." });
+    for (let i = 0; i < 20; i += 1) await made.list_files.invoke({ path: "." });
 
     assert.match(await made.read_file.invoke({ path: "scripts/build-site.mjs" }), /^Exploration budget spent/);
     assert.match(await made.search_code.invoke({ pattern: "escapeHtml" }), /^Exploration budget spent/);
-    assert.equal(made.budget.calls, 12, "un appel refusé a été compté");
+    assert.equal(made.budget.calls, 20, "un appel refusé a été compté");
   });
 });
 

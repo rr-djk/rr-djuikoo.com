@@ -50,7 +50,7 @@ repos:
         entry: node scripts/build-site.mjs
         language: system
         pass_filenames: false
-        files: ^(src/index\.template\.html$|src/profile\.mjs$|scripts/build-site\.mjs$|site/index\.html$|site/content\.json$)
+        files: ^(src/index\.template\.html$|src/profile(\.en)?\.mjs$|scripts/build-site\.mjs$|site/(index|en)\.html$|site/content\.json$)
       - id: bundle-js
         name: rebuild site/js/main.js bundle
         entry: make bundle-js

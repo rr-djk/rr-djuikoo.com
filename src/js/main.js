@@ -6,17 +6,19 @@ import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { turnstileSiteKey } from "../config.mjs";
 import "./section-nav.js";
+import "./contact-menu.js";
+
+// Each language has its own generated page (index.html, en.html): <html lang> says which.
+const pageLang = document.documentElement.lang === 'en' ? 'en' : 'fr';
 
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const chatBody = document.getElementById('chat-body');
 const chatSubmitBtn = chatForm.querySelector('button[type="submit"]');
-const emptyState = document.querySelector('.chat-empty-state');
 const chatPanel = document.getElementById('chat-panel');
-const chatBubble = document.getElementById('chat-bubble');
-const chatBackdrop = document.querySelector('.chat-backdrop');
+const chatPill = document.getElementById('chat-pill');
 const chatClose = document.querySelector('.chat-close');
-const mainPanel = document.querySelector('.main-panel');
+const desktopQuery = window.matchMedia('(min-width: 900px)');
 
 // `breaks: true` makes single newlines render as <br>, matching how the agent
 // actually formats its replies.
@@ -92,6 +94,7 @@ const captcha = {
     this.widgetId = window.turnstile.render('#turnstile-widget', {
       sitekey: turnstileSiteKey,
       action: 'chat_first_message',
+      language: pageLang,
       size: 'flexible',
       callback: (token) => this.onVerified(token),
       'expired-callback': () => this.onExpired(),
@@ -135,40 +138,36 @@ const captcha = {
   },
 };
 
-// Whether the chat layer is shown over the portfolio. Purely a display toggle:
-// it never calls captcha.render()/hide()/reset(), so Turnstile's lifecycle
-// (owned by the captcha object above) is unaffected by opening or closing.
-let isChatOpen = false;
+// Below 900px the panel is a native modal <dialog>; from 900px up it is the
+// fixed right-hand column and is never opened. Turnstile's lifecycle (owned by
+// the captcha object above) is unaffected by either: this block never calls
+// captcha.render()/hide()/reset().
+//
+// Whether focus last sat inside the panel. It replaces "is the chat open" for
+// the focus rule in setBusy: a captcha resolving in the background must not
+// pull focus into the field while the visitor reads the portfolio. A disabled
+// input fires no focusin, so the flag survives the reply's lock/unlock cycle.
+let isChatEngaged = false;
+document.addEventListener('focusin', (e) => {
+  isChatEngaged = chatPanel.contains(e.target);
+});
 
-function setChatOpen(open) {
-  isChatOpen = open;
-  chatPanel.classList.toggle('is-open', open);
-  chatBackdrop.hidden = !open;
-  document.documentElement.classList.toggle('is-chat-open', open);
-  chatBubble.setAttribute('aria-expanded', String(open));
-  // inert keeps keyboard focus inside the layer without a hand-written trap.
-  mainPanel.inert = open;
-  chatBubble.inert = open;
+// Browsers without Invoker Commands ignore commandfor/command on the buttons.
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+  chatPill.addEventListener('click', () => chatPanel.showModal());
+  chatClose.addEventListener('click', () => chatPanel.close());
 }
-
-function openChat() {
-  setChatOpen(true);
-  chatBubble.classList.add('was-opened');
-  // While the captcha locks the input, the panel itself (tabindex="-1") is
-  // the only sensible target.
-  (chatInput.disabled ? chatPanel : chatInput).focus();
-}
-
-function closeChat() {
-  setChatOpen(false);
-  chatBubble.focus();
-}
-
-chatBubble.addEventListener('click', openChat);
-chatClose.addEventListener('click', closeChat);
-chatBackdrop.addEventListener('click', closeChat);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && isChatOpen) closeChat();
+chatPill.addEventListener('click', () => {
+  // The invoker opens the dialog after this listener, hence the timeout.
+  setTimeout(() => { if (!chatInput.disabled) chatInput.focus(); });
+});
+// A click on ::backdrop targets the dialog element itself.
+chatPanel.addEventListener('click', (e) => {
+  if (e.target === chatPanel && chatPanel.open) chatPanel.close();
+});
+// Growing past 900px turns the modal into the column.
+desktopQuery.addEventListener('change', () => {
+  if (desktopQuery.matches && chatPanel.open) chatPanel.close();
 });
 
 /**
@@ -182,9 +181,7 @@ function setBusy(busy) {
   chatInput.disabled = locked;
   chatSubmitBtn.disabled = locked;
   chatInput.setAttribute('aria-busy', String(busy));
-  // Only while the layer is shown: otherwise a captcha resolving in the
-  // background would yank focus into a field no one can see.
-  if (!locked && isChatOpen) chatInput.focus();
+  if (!locked && isChatEngaged) chatInput.focus();
 }
 setBusy(false);
 
@@ -211,8 +208,6 @@ async function sha256Hex(text) {
  * @returns {HTMLDivElement} The created message element.
  */
 function appendMessage(role, text) {
-  if (emptyState) emptyState.remove();
-
   const el = document.createElement('div');
   el.className = `chat-message ${role}`;
   el.textContent = text;
@@ -284,10 +279,21 @@ const chatApi = {
 
 // Error codes the backend sends as a 200 with a code, not as an HTTP error.
 // Any code missing here shows the backend's own text.
+const CAPTCHA_MESSAGE = {
+  fr: "[Namespace] Merci de résoudre le défi de sécurité avant d'envoyer un message.",
+  en: '[Namespace] Please complete the security challenge before sending a message.',
+};
 const ERROR_MESSAGES = {
-  RATE_LIMITED: "[Namespace] Trop de questions d'affilée. Réessaie dans quelques minutes.",
-  CAPTCHA_REQUIRED: "[Namespace] Merci de résoudre le défi de sécurité avant d'envoyer un message.",
-  CAPTCHA_INVALID: "[Namespace] Merci de résoudre le défi de sécurité avant d'envoyer un message.",
+  RATE_LIMITED: {
+    fr: "[Namespace] Trop de questions d'affilée. Réessaie dans quelques minutes.",
+    en: '[Namespace] Too many questions in a row. Try again in a few minutes.',
+  },
+  CAPTCHA_REQUIRED: CAPTCHA_MESSAGE,
+  CAPTCHA_INVALID: CAPTCHA_MESSAGE,
+};
+const AGENT_FAILURE_MESSAGE = {
+  fr: "[Namespace] Erreur lors de l'appel à l'agent.",
+  en: '[Namespace] Error calling the agent.',
 };
 const CAPTCHA_ERROR_CODES = new Set(['CAPTCHA_REQUIRED', 'CAPTCHA_INVALID']);
 
@@ -326,7 +332,7 @@ async function readReply(targetEl, events) {
         markdown += message.text;
         schedule();
       } else if (message.type === "error") {
-        markdown = ERROR_MESSAGES[message.code] ?? message.text;
+        markdown = ERROR_MESSAGES[message.code]?.[pageLang] ?? message.text;
         if (CAPTCHA_ERROR_CODES.has(message.code)) captcha.reset();
         schedule();
       } else if (message.type === "done") {
@@ -361,7 +367,7 @@ chatForm.addEventListener('submit', async (e) => {
     await readReply(agentMessageEl, events);
     if (!captcha.awaiting) captcha.hide();
   } catch (err) {
-    agentMessageEl.textContent = "[Namespace] Error calling the agent.";
+    agentMessageEl.textContent = AGENT_FAILURE_MESSAGE[pageLang];
     console.error(err);
   } finally {
     setBusy(false);

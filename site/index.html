@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' https://challenges.cloudflare.com;
-  style-src 'self' https://fonts.googleapis.com;
-  font-src https://fonts.gstatic.com;
+  style-src 'self';
+  font-src 'self';
   img-src 'self';
   connect-src 'self' https://challenges.cloudflare.com;
   frame-src https://challenges.cloudflare.com;
@@ -20,6 +20,9 @@
 <title>Roger Djuikoo | Portfolio</title>
 <meta name="description" content="Portfolio de Roger Djuikoo, étudiant en informatique à l&#39;UQAM.">
 <link rel="canonical" href="https://rr-djuikoo.com/">
+<link rel="alternate" hreflang="fr" href="https://rr-djuikoo.com/">
+<link rel="alternate" hreflang="en" href="https://rr-djuikoo.com/en.html">
+<link rel="alternate" hreflang="x-default" href="https://rr-djuikoo.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:url" content="https://rr-djuikoo.com/">
@@ -34,210 +37,156 @@
 <meta name="twitter:title" content="Roger Djuikoo | Portfolio">
 <meta name="twitter:description" content="Portfolio de Roger Djuikoo, étudiant en informatique à l&#39;UQAM.">
 <meta name="twitter:image" content="https://rr-djuikoo.com/assets/og-image.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<div class="page">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<div class="layout">
 
   <!-- ============================================= -->
-  <!-- MAIN PANEL                                    -->
+  <!-- COLONNE CONTENU - une page qui défile -->
   <!-- ============================================= -->
-  <main class="main-panel">
+  <div class="content-col">
 
-    <header class="hero">
-      <h1 class="hero-name">Roger Djuikoo</h1>
-      <p class="hero-title">Étudiant en informatique à l&#39;UQAM</p>
+    <header class="site-header">
+      <nav class="section-nav" aria-label="Sections">
+        <a class="brand" href="#a-propos"><img src="assets/logo.png" alt="Roger Djuikoo, retour en haut" width="41" height="30"></a>
+        <div class="section-links">
+          <a href="#a-propos">À propos</a>
+          <a href="#projets">Projets</a>
+          <a href="#etudes">Études</a>
+          <a href="#experience">Expérience</a>
+          <a href="#certifications">Certifications</a>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Choix de langue">
+          <a href="./" hreflang="fr" lang="fr" aria-current="page">FR</a>
+          <a href="en.html" hreflang="en" lang="en" aria-current="false">EN</a>
+        </div>
+      </nav>
     </header>
 
-    <nav class="section-nav" aria-label="Navigation des sections">
-      <a href="#about">À propos</a>
-      <a href="#projects">Projets</a>
-      <a href="#education">Études</a>
-      <a href="#experience">Expérience</a>
-      <a href="#certifications">Certifications</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <main id="contenu">
 
-    <section id="about" class="section">
-      <h2 class="section-title">À propos</h2>
-      <div class="section-body section-text">
-        <p>Salut !</p>
-        <p><strong>Prénom :</strong> Roger</p>
-        <p><strong>Occupation officielle :</strong> étudiant en informatique à l&#39;UQAM</p>
-        <p><strong>Intérêts professionnels explorés à date :</strong> développement logiciel, renforcement des pipelines CI/CD, cloud AWS, infrastructure as code et intégration de l&#39;IA dans les applications</p>
-        <p><strong>Intérêts personnels explorés à date :</strong> événements tech, jiu-jitsu brésilien (still a white belt though), activité physique et gym</p>
-      </div>
-    </section>
+      <section id="a-propos" class="section hero" aria-labelledby="a-propos-titre">
+        <h1 id="a-propos-titre">Roger Djuikoo</h1>
+        <p class="tagline">Étudiant en informatique à l&#39;UQAM</p>
+        <p class="lead">Salut, moi c&#39;est Roger. Bienvenue sur mon portfolio. Juste à droite, tu as Wags 😉, mon assistant sur la plateforme. Si tu veux en savoir plus sur un projet ou un détail de mon parcours, demande-lui, il pourra probablement te répondre.</p>
+        <p class="lead">Ce que je fais ? Je travaille sur du logiciel, tout simplement. Ces derniers temps, je m&#39;intéresse particulièrement à la sécurité des pipelines CI/CD, au déploiement sur AWS, au développement d&#39;agents d&#39;IA et, de plus en plus, à la conteneurisation.</p>
+        <p class="lead">Et en dehors de l&#39;informatique ? J&#39;ai une vie ennuyeuse. Je fais un peu plus d&#39;informatique (des événements tech surtout), du gym et du jiu-jitsu brésilien.</p>
+        <div class="contact-menu">
+          <button type="button" class="button" popovertarget="contact-popover">Me contacter <span aria-hidden="true">▾</span></button>
+          <div id="contact-popover" class="contact-popover" popover="auto">
+            <button type="button" class="contact-item" data-copy="rr_djuikoo@outlook.com" data-copied-label="Copié ✓" data-copied-status="Adresse e-mail copiée">
+              <span class="contact-item-text"><span class="contact-item-label">Copier l&#39;e-mail</span><small>rr_djuikoo@outlook.com</small></span>
+              <svg class="contact-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+            </button>
+            <a class="contact-item" href="https://www.linkedin.com/in/rr-djuikoo/" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">LinkedIn</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
+            <a class="contact-item" href="https://github.com/rr-djk" target="_blank" rel="noopener noreferrer"><span class="contact-item-label">GitHub</span><span class="contact-item-arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <p class="visually-hidden" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
 
-    <section id="projects" class="section">
-      <h2 class="section-title">Projets</h2>
-      <div class="section-body section-list">
-        <article class="project-card">
-          <div class="project-card-header">
-            <h3>rr-djuikoo.com</h3>
-            <a href="https://github.com/rr-djk/rr-djuikoo.com" class="project-link" target="_blank" rel="noopener">Voir sur GitHub →</a>
-          </div>
-          <ul class="project-bullets">
-          <li>Le site que vous lisez, et l&#39;assistant qui l&#39;accompagne : il répond en direct aux questions sur mon parcours, mes projets et mes compétences.</li>
-          <li>Tout ce qui le fait tourner, comme l&#39;hébergement, le certificat, le nom de domaine et la base de données, est décrit dans du code versionné. Je peux détruire l&#39;ensemble et le reconstruire à l&#39;identique en une commande.</li>
-          <li>Rien ne part en ligne à la main : chaque modification passe par quatre analyses de sécurité automatiques, puis par une vérification que le contenu publié est bien celui qui a été testé.</li>
-          </ul>
-          <ul class="tag-list">
-            <li>AWS</li>
-            <li>Terraform</li>
-            <li>CloudFront</li>
-            <li>Lambda</li>
-            <li>DynamoDB</li>
-            <li>Bedrock</li>
-          </ul>
-        </article>
-        <article class="project-card">
-          <div class="project-card-header">
-            <h3>MyAm</h3>
-            <a href="https://github.com/MyAm-org/MyAm" class="project-link" target="_blank" rel="noopener">Voir sur GitHub →</a>
-          </div>
-          <ul class="project-bullets">
-          <li>Application mobile qui déchiffre les étiquettes alimentaires : on scanne un produit, elle en extrait la composition et alerte sur les allergènes selon le profil de la personne, ses intolérances et son régime.</li>
-          <li>Projet universitaire mené à cinq, au sein duquel j&#39;ai pris en charge l&#39;authentification des utilisateurs et une partie de la protection des données.</li>
-          <li>J&#39;ai également livré la fonctionnalité d&#39;historique des scans, avec l&#39;enregistrement sur l&#39;appareil, leur consultation et leur export, ainsi que l&#39;onglet de lecture d&#39;étiquette, tests compris.</li>
-          <li>Enfin, j&#39;ai repris la chaîne de build de l&#39;équipe : correction d&#39;une trentaine de vulnérabilités héritées de nos dépendances, détection automatique des suivantes, et parallélisation des étapes de compilation.</li>
-          </ul>
-          <ul class="tag-list">
-            <li>Flutter</li>
-            <li>Spring Boot</li>
-            <li>Java</li>
-            <li>PostgreSQL</li>
-            <li>Docker</li>
-            <li>GitHub Actions</li>
-          </ul>
-        </article>
-        <article class="project-card">
-          <div class="project-card-header">
-            <h3>TSP Solver</h3>
-            <a href="https://github.com/rr-djk/tsp_solver" class="project-link" target="_blank" rel="noopener">Voir sur GitHub →</a>
-          </div>
-          <ul class="project-bullets">
-          <li>Programme qui cherche le trajet le plus court passant une seule fois par chaque ville d&#39;une liste : le problème classique du voyageur de commerce. Trois méthodes de résolution (plus proche voisin, insertion la moins coûteuse, 2-opt) partagent une même interface, ce qui permet de les comparer ou d&#39;en ajouter une sans toucher au reste.</li>
-          <li>Il s&#39;utilise en ligne de commande, validée par 34 tests, rend ses résultats en JSON (coût, trajet, temps de calcul, statut) et tourne dans un conteneur sur tous les systèmes.</li>
-          <li>Le profilage a montré où partait le temps : en calculant une fois pour toutes la distance entre chaque paire de villes, le calcul sur 431 villes est passé de 197 à 32 secondes, soit 6,15 fois plus rapide. Répartir ensuite le travail sur 8 fils d&#39;exécution, sans verrou, le rend encore 4,48 fois plus rapide.</li>
-          <li>Une suite de 70 tests couvre les méthodes de résolution, la lecture des fichiers de villes et le calcul en parallèle. L&#39;usage de la mémoire est contrôlé avec Valgrind, et chaque approche est mesurée par des benchmarks.</li>
-          </ul>
-          <ul class="tag-list">
-            <li>C++23</li>
-            <li>Google Test</li>
-            <li>Valgrind</li>
-            <li>Docker</li>
-            <li>GitHub Actions</li>
-          </ul>
-        </article>
-      </div>
-    </section>
+      <section id="projets" class="section" aria-labelledby="projets-titre">
+        <h2 id="projets-titre">Projets</h2>
+        <div class="cards">
+          <article class="card">
+            <img class="card-preview" src="assets/previews/rr-djuikoo.com.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
+            <h3><a class="card-link" href="https://github.com/rr-djk/rr-djuikoo.com" target="_blank" rel="noopener">rr-djuikoo.com</a></h3>
+            <p>Ce portfolio et son assistant IA interactif.</p>
+          </article>
+          <article class="card">
+            <img class="card-preview" src="assets/previews/MyAm.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
+            <h3><a class="card-link" href="https://github.com/MyAm-org/MyAm" target="_blank" rel="noopener">MyAm</a></h3>
+            <p>Application mobile de scan et de repérage d&#39;allergènes.</p>
+          </article>
+          <article class="card">
+            <img class="card-preview" src="assets/previews/tsp_solver.png" alt="" width="1200" height="600" loading="lazy" decoding="async">
+            <h3><a class="card-link" href="https://github.com/rr-djk/tsp_solver" target="_blank" rel="noopener">TSP Solver</a></h3>
+            <p>Programme expérimental de résolution du problème du voyageur de commerce.</p>
+          </article>
+        </div>
+      </section>
 
-    <section id="education" class="section">
-      <h2 class="section-title">Études</h2>
-      <div class="section-body section-list">
-        <div class="experience-item">
-          <div class="experience-content">
+      <section id="etudes" class="section" aria-labelledby="etudes-titre">
+        <h2 id="etudes-titre">Études</h2>
+        <div class="cards">
+          <article class="card">
             <h3>Baccalauréat en Informatique et Génie Logiciel</h3>
-            <p class="experience-org">Université du Québec à Montréal · Montréal, Québec</p>
-          </div>
-          <div class="experience-dates">Janvier 2025 – Août 2027</div>
+            <p>Université du Québec à Montréal · Montréal, Québec</p>
+            <p class="meta">Janvier 2025 – Août 2027</p>
+          </article>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="experience" class="section">
-      <h2 class="section-title">Expérience</h2>
-      <div class="section-body section-list">
-        <div class="experience-item">
-          <div class="experience-content">
+      <section id="experience" class="section" aria-labelledby="experience-titre">
+        <h2 id="experience-titre">Expérience</h2>
+        <div class="cards wide">
+          <article class="card">
             <h3>Opérateur EDM &amp; CNC</h3>
-            <p class="experience-org">Thermoplast Nextrusions (Laval, QC)</p>
-            <ul class="experience-bullets">
-            <li>Lecture et interprétation de dessins techniques pour la production de pièces de précision.</li>
-            <li>Usinage de pièces de précision sur machines CNC et EDM.</li>
-            <li>Calcul des tolérances dimensionnelles et inspection qualité des pièces usinées.</li>
-            <li>Maintenance préventive et entretien des équipements de production.</li>
+            <p>Thermoplast Nextrusions (Laval, QC)</p>
+            <p class="meta">Janvier 2022 – Décembre 2024</p>
+            <ul class="bullets">
+              <li>Lecture et interprétation de dessins techniques pour la production de pièces de précision.</li>
+              <li>Usinage de pièces de précision sur machines CNC et EDM.</li>
+              <li>Calcul des tolérances dimensionnelles et inspection qualité des pièces usinées.</li>
+              <li>Maintenance préventive et entretien des équipements de production.</li>
             </ul>
-          </div>
-          <div class="experience-dates">Janvier 2022 – Décembre 2024</div>
+          </article>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="certifications" class="section">
-      <h2 class="section-title">Certifications</h2>
-      <div class="section-body section-list">
-
-        <div class="experience-item">
-          <div class="experience-content">
-            <h3>GitHub Advanced Security</h3>
-            <p class="experience-org">Microsoft</p>
-          </div>
-          <div class="experience-dates"><a href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/24DCA8893AE340CF?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener">Voir le certificat →</a></div>
+      <section id="certifications" class="section" aria-labelledby="certifications-titre">
+        <h2 id="certifications-titre">Certifications</h2>
+        <div class="cert-box">
+          <article class="cert">
+            <div class="cert-text">
+              <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/24DCA8893AE340CF?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener noreferrer">GitHub Advanced Security</a></h3>
+              <p>Microsoft · Juillet 2026</p>
+            </div>
+            <span class="cert-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="cert">
+            <div class="cert-text">
+              <h3><a class="card-link" href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/AD5CEE405D23B599?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener noreferrer">Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)</a></h3>
+              <p>Microsoft · Juin 2026</p>
+            </div>
+            <span class="cert-arrow" aria-hidden="true">↗</span>
+          </article>
         </div>
-        <div class="experience-item">
-          <div class="experience-content">
-            <h3>Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)</h3>
-            <p class="experience-org">Microsoft</p>
-          </div>
-          <div class="experience-dates"><a href="https://learn.microsoft.com/api/credentials/share/en-us/RogerDjuikoo-7722/AD5CEE405D23B599?sharingId=C22FDBDC32CF2D66" target="_blank" rel="noopener">Voir le certificat →</a></div>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="contact" class="section">
-      <h2 class="section-title">Contact</h2>
-      <div class="section-body">
-        <ul class="contact-bullets">
-          <li>Courriel : <a href="mailto:rr_djuikoo@outlook.com" target="_blank" rel="noopener">rr_djuikoo@outlook.com</a></li>
-          <li>LinkedIn : <a href="https://www.linkedin.com/in/rr-djuikoo/" target="_blank" rel="noopener">linkedin.com/in/rr-djuikoo</a></li>
-          <li>GitHub : <a href="https://github.com/rr-djk" target="_blank" rel="noopener">github.com/rr-djk</a></li>
-        </ul>
-      </div>
-    </section>
+    </main>
 
-  </main>
+    <footer class="site-footer">
+      <p>© Roger Djuikoo</p>
+    </footer>
+
+  </div>
 
   <!-- ============================================= -->
-  <!-- CHAT — couche ouverte par #chat-bubble         -->
+  <!-- WAGS - panneau flottant (≥900px), <dialog> modal sinon -->
   <!-- ============================================= -->
-  <div class="chat-backdrop" hidden></div>
-
-  <aside class="chat-panel" id="chat-panel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Assistant conversationnel">
+  <dialog class="chat-panel" id="chat-panel" tabindex="-1" aria-labelledby="chat-title">
 
     <header class="chat-header">
-      <div class="chat-avatar" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="8" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.4"/>
-          <line x1="12" y1="8" x2="12" y2="4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <circle cx="12" cy="3" r="1.2" fill="currentColor"/>
-          <circle cx="9" cy="14.5" r="1" fill="currentColor"/>
-          <circle cx="15" cy="14.5" r="1" fill="currentColor"/>
-          <path d="M9.5 17.5C10.2 18.2 13.8 18.2 14.5 17.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="chat-header-text">
-        <h2>Wags</h2>
-        <p><span class="status-dot"></span>En ligne</p>
-      </div>
-      <button type="button" class="chat-close" aria-label="Fermer la conversation">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <h2 id="chat-title">Wags · Assistant en direct</h2>
+      <p class="chat-status"><span class="status-dot" aria-hidden="true"></span>En ligne</p>
+      <button type="button" class="chat-close" commandfor="chat-panel" command="close" aria-label="Fermer la conversation">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </button>
     </header>
 
-    <div class="chat-body" id="chat-body">
-      <div class="chat-empty-state">
-        <p>Bonjour, je suis Wags, Directeur des opérations de ce portfolio.</p>
-        <p>Mon rôle : te faire gagner du temps.</p>
-        <p>Questions sur le parcours, les projets ou les compétences de mon employeur ? <strong>Je te réponds directement, clairement.</strong></p>
-      </div>
+    <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation avec Wags">
+      <div class="chat-message agent">Bonjour, je suis Wags.
+L&#39;assistant virtuel responsable de ce portfolio. Comment puis-je vous aider aujourd&#39;hui ?</div>
       <!-- Chat messages are injected here dynamically by main.js -->
     </div>
 
@@ -247,37 +196,29 @@
         <input
           type="text"
           id="chat-input"
-          placeholder="Pose ta question à Wags"
+          placeholder="Posez une question à Wags..."
           aria-label="Ton message"
           maxlength="2000"
         >
         <button type="submit" aria-label="Envoyer">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.2 15 12 3.3 13.8z"/>
           </svg>
         </button>
       </form>
     </div>
 
-  </aside>
+  </dialog>
 
-  <button
-    type="button"
-    id="chat-bubble"
-    class="chat-bubble"
-    aria-label="Discuter avec Wags"
-    aria-expanded="false"
-    aria-controls="chat-panel"
-  >
-    <span class="chat-bubble-hint" aria-hidden="true">Besoin d&#39;aide ?</span>
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="4" y="8" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.4"/>
-      <line x1="12" y1="8" x2="12" y2="4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  <button type="button" class="chat-pill" id="chat-pill" commandfor="chat-panel" command="show-modal">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="8" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="12" y1="8" x2="12" y2="4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       <circle cx="12" cy="3" r="1.2" fill="currentColor"/>
       <circle cx="9" cy="14.5" r="1" fill="currentColor"/>
       <circle cx="15" cy="14.5" r="1" fill="currentColor"/>
-      <path d="M9.5 17.5C10.2 18.2 13.8 18.2 14.5 17.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
     </svg>
+    Wags · IA
   </button>
 
 </div>

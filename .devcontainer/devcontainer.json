@@ -3,13 +3,13 @@
 // Pins follow the repository rule: exact versions, digests where available.
 {
   "name": "rr-djuikoo.com",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.7-22-trixie@sha256:cd275c65a4b27a7790de915909be221d585fe645cf976cb1113b1ea9f62610d3",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.7-24-trixie@sha256:56a7d5570b644ed88c4ab3529f46bd662d656ebe9e73de06076af91a75fa8f3e",
   // Official features only: a feature runs as root at build time, so no
   // third-party publisher. Their digests are recorded in devcontainer-lock.json.
   "features": {
     "ghcr.io/devcontainers/features/terraform:1": {
       // Same pin as required_version in terraform/versions.tf.
-      "version": "1.15.8",
+      "version": "1.16.1",
       "tflint": "0.64.0"
     },
     "ghcr.io/devcontainers/features/aws-cli:1": {},

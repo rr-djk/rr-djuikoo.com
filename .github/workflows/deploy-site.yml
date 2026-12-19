@@ -56,7 +56,7 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
-          if git diff --quiet "$SHA^1" "$SHA" -- site/ .github/workflows/deploy-site.yml; then
+          if git diff --quiet "$SHA^1" "$SHA" -- site/ .github/workflows/deploy-site.yml scripts/fetch-previews.mjs src/profile.mjs; then
             echo "site=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=true" >> "$GITHUB_OUTPUT"
@@ -90,6 +90,11 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.check.outputs.sha }}
+
+      # Before the archive so the images are attested, listed in the manifest and
+      # MD5-checked like the rest. Fails the deploy rather than publishing broken images.
+      - name: Fetch GitHub previews
+        run: node scripts/fetch-previews.mjs
 
       - name: Create deterministic archive + manifest
         run: |
@@ -130,14 +135,16 @@ jobs:
       - name: Sync site to S3 (assets, 1h cache)
         run: |
           aws s3 sync site/ "s3://rr-djuikoo-site" --delete --no-progress \
-            --exclude "index.html" \
+            --exclude "index.html" --exclude "en.html" \
             --cache-control "public, max-age=3600"
 
-      - name: Upload index.html (no-cache)
+      - name: Upload index.html and en.html (no-cache)
         run: |
-          aws s3 cp site/index.html "s3://rr-djuikoo-site/index.html" \
-            --cache-control "no-cache, no-store, must-revalidate" \
-            --content-type "text/html; charset=utf-8"
+          for page in index.html en.html; do
+            aws s3 cp "site/$page" "s3://rr-djuikoo-site/$page" \
+              --cache-control "no-cache, no-store, must-revalidate" \
+              --content-type "text/html; charset=utf-8"
+          done
 
       - name: Verify S3 integrity
         run: |

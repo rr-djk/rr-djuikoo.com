@@ -27,3 +27,6 @@ agent.zip
 # that changes every run. Keep one deliberately with `git add -f` to pin a
 # baseline worth comparing against.
 tests/results/
+
+# GitHub preview images: fetched by scripts/fetch-previews.mjs at deploy time.
+site/assets/previews/

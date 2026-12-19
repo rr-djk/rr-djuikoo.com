@@ -2,19 +2,20 @@
 
 import { BedrockModel } from "@strands-agents/sdk";
 
-const HAIKU_4_5 = "global.anthropic.claude-haiku-4-5-20251001-v1:0";
+// Regional model id: Devstral 2 has no inference profile (neither geo nor global).
+const DEVSTRAL_2 = "mistral.devstral-2-123b";
 
 // maxTokens is always set: left unset, Bedrock reserves the model maximum
 // against the account quota on every call.
 export const MODELS = {
-  gatekeeper: { modelId: HAIKU_4_5, maxTokens: 100 },
-  orchestrator: { modelId: HAIKU_4_5, maxTokens: 1024 },
+  gatekeeper: { modelId: DEVSTRAL_2, maxTokens: 100 },
+  orchestrator: { modelId: DEVSTRAL_2, maxTokens: 1536 },
 
   // Its report is replayed in the orchestrator's context, so every token is paid
-  // twice. Raised from 1024: a report on a broad question ran from 760 to past
+  // twice. Raised from 1024 to 2048, then 3072: a report on a broad question ran from 760 to past
   // 1024 tokens across identical runs, and a report cut at the limit throws
   // MaxTokensError, so the orchestrator got no report at all.
-  code_explorer: { modelId: HAIKU_4_5, maxTokens: 2048 },
+  code_explorer: { modelId: DEVSTRAL_2, maxTokens: 3072 },
 };
 
 /**

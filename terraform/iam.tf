@@ -18,11 +18,6 @@ resource "aws_iam_role" "chat" {
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
 }
 
-locals {
-  bedrock_foundation_model      = trimprefix(var.bedrock_model_id, "global.")
-  bedrock_inference_profile_arn = "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/${var.bedrock_model_id}"
-}
-
 data "aws_iam_policy_document" "chat" {
   statement {
     sid    = "WriteLogs"
@@ -55,68 +50,21 @@ data "aws_iam_policy_document" "chat" {
     resources = [aws_dynamodb_table.rate_limit.arn]
   }
 
-  # Global cross-region inference needs three distinct resources: the inference
-  # profile in the requesting region, the regional foundation model, and the
-  # global foundation model that makes the cross-region routing possible. The
-  # "global." prefix belongs to the profile only, never to a foundation model.
+  # Devstral 2 has neither a geo nor a global inference profile: it is called in
+  # its own region by its foundation model ID, so a single resource is enough.
   statement {
-    sid    = "InvokeBedrockInferenceProfile"
+    sid    = "InvokeBedrockModel"
     effect = "Allow"
     actions = [
       "bedrock:InvokeModel",
       "bedrock:InvokeModelWithResponseStream",
     ]
-    resources = [local.bedrock_inference_profile_arn]
+    resources = ["arn:aws:bedrock:${var.aws_region}::foundation-model/${var.bedrock_model_id}"]
 
     condition {
       test     = "StringEquals"
       variable = "aws:RequestedRegion"
       values   = [var.aws_region]
-    }
-  }
-
-  statement {
-    sid    = "InvokeBedrockRegionalModel"
-    effect = "Allow"
-    actions = [
-      "bedrock:InvokeModel",
-      "bedrock:InvokeModelWithResponseStream",
-    ]
-    resources = ["arn:aws:bedrock:${var.aws_region}::foundation-model/${local.bedrock_foundation_model}"]
-
-    condition {
-      test     = "StringEquals"
-      variable = "aws:RequestedRegion"
-      values   = [var.aws_region]
-    }
-
-    condition {
-      test     = "StringEquals"
-      variable = "bedrock:InferenceProfileArn"
-      values   = [local.bedrock_inference_profile_arn]
-    }
-  }
-
-  statement {
-    sid    = "InvokeBedrockGlobalModel"
-    effect = "Allow"
-    actions = [
-      "bedrock:InvokeModel",
-      "bedrock:InvokeModelWithResponseStream",
-    ]
-    resources = ["arn:aws:bedrock:::foundation-model/${local.bedrock_foundation_model}"]
-
-    # The global resource carries no region, so the request reports "unspecified".
-    condition {
-      test     = "StringEquals"
-      variable = "aws:RequestedRegion"
-      values   = ["unspecified"]
-    }
-
-    condition {
-      test     = "StringEquals"
-      variable = "bedrock:InferenceProfileArn"
-      values   = [local.bedrock_inference_profile_arn]
     }
   }
 

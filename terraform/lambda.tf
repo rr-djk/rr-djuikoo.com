@@ -3,7 +3,7 @@ resource "aws_cloudwatch_log_group" "chat" {
   retention_in_days = 60
 }
 
-# node_modules ships with the package on purpose: the nodejs22.x runtime does not
+# node_modules ships with the package on purpose: the nodejs24.x runtime does not
 # provide @strands-agents/sdk or zod, and nothing else installs them at deploy
 # time. A missing or stale tree would still zip cleanly and only surface as a
 # Runtime.ImportModuleError in production, so the precondition below refuses to
@@ -38,7 +38,7 @@ resource "aws_lambda_function" "chat" {
   function_name = "rr-djuikoo-chat"
   role          = aws_iam_role.chat.arn
   handler       = "index.handler"
-  runtime       = "nodejs22.x"
+  runtime       = "nodejs24.x"
   architectures = ["arm64"]
   memory_size   = 512
 

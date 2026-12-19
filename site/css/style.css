@@ -1,856 +1,605 @@
 /* ==========================================================
-   TOKENS
+   Page qui défile à gauche, panneau Wags flottant à droite (≥ 900px).
+   Sous 900px : lecture verticale, Wags dans un <dialog> modal ouvert
+   par une bulle. Les littéraux 900px ne peuvent pas être des tokens :
+   une propriété personnalisée ne fonctionne pas dans une condition @media.
+   Palette « Lac glaciaire + grain minéral » : 60 % fond, 30 % surfaces,
+   10 % accent.
    ========================================================== */
-:root {
-  /* Main panel */
-  --bg-main: #ffffff;
-  --text-main: #14171a;
-  --text-muted: #5b6169;
-  --border: #e6e6e1;
 
-  /* Chat panel */
-  --bg-chat: #f5f0e1;
-  --chat-accent: #1f4d2c;
-  --chat-accent-soft: #bfe0c4;
-  --chat-text: #2c3b2f;
-  --chat-text-muted: #6f7d70;
-  --chat-border: #e3dcc6;
-
-  /* Fonts */
-  --font-display: 'Lora', Georgia, serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
-  --radius-md: 12px;
-  --radius-lg: 20px;
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../assets/fonts/inter-latin.woff2) format('woff2');
+}
+/* Arial recalé sur les métriques d'Inter : le texte ne saute pas au swap. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
 }
 
-* { box-sizing: border-box; }
+@layer reset, tokens, base, layout, components, chat, motion;
 
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  font-family: var(--font-body);
-  color: var(--text-main);
-  background: var(--bg-main);
-  -webkit-font-smoothing: antialiased;
+/* ---------- reset ---------- */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  dialog { max-inline-size: none; max-block-size: none; padding: 0; border: 0; color: inherit; }
+  svg { display: block; }
 }
 
-a {
-  color: var(--chat-accent);
-  text-decoration: none;
-}
-a:hover { text-decoration: underline; }
+/* ---------- tokens ---------- */
+@layer tokens {
+  :root {
+    color-scheme: light;
 
-/* Focus visible for keyboard accessibility */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--chat-accent);
-  outline-offset: 2px;
-}
+    --bg-top: #f5f8f8;
+    --bg-bottom: #dfebed;
+    --halo-water: rgb(31 92 107 / 0.18);
+    --halo-stone: rgb(107 101 91 / 0.16);
+    --surface: rgb(255 255 255 / 0.9);
+    --text-primary: #111d21;
+    --text-secondary: #42555c;
+    --border-mineral: #5e7278;
+    --accent-primary: #1f5c6b;
+    --accent-secondary: #6b655b;
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { animation: none !important; transition: none !important; }
-}
+    --hairline: rgb(94 114 120 / 0.22);   /* bordures de cartes, séparateurs */
+    --hairline-strong: rgb(94 114 120 / 0.45);
+    --control-border: #5e7278;            /* bord d'un champ : 3:1 exigé (WCAG 1.4.11) */
+    --bg-code: #e8f0f1;
+    --shadow-soft: 0 10px 30px rgb(17 29 33 / 0.06);
 
-/* ==========================================================
-   LAYOUT — portfolio pleine largeur + chat en couche
-   ========================================================== */
-/* The gutter stays reserved when .is-chat-open hides the scrollbar, so the
-   viewport width does not change: scroll-experience.js recomputes the
-   horizontal track on resize and would otherwise jump. */
-html { scrollbar-gutter: stable; }
-html.is-chat-open { overflow: hidden; }
+    --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
-.page {
-  min-height: 100vh;
-  width: 100%;
-}
-
-.main-panel {
-  width: 100%;
-  max-width: none;
-  padding: 64px 72px 48px;
-}
-
-.chat-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(0, 0, 0, 0.45);
-}
-
-/* Closed means invisible, never display:none: #turnstile-widget is rendered
-   once and must keep its iframe across open/close (only captcha.hide() in
-   main.js removes it). visibility:hidden also takes the closed window's
-   controls out of the Tab order; it flips once the fade-out has ended. */
-.chat-panel {
-  position: fixed;
-  top: 50%;
-  right: 32px;
-  z-index: 61;
-  width: min(420px, calc(100vw - 32px));
-  height: min(620px, calc(100vh - 64px));
-  height: min(620px, calc(100dvh - 64px));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--bg-chat);
-  border: 1px solid var(--chat-border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
-  color: var(--chat-text);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-50%) scale(0.96);
-  transform-origin: bottom right;
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
-}
-
-.chat-panel.is-open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(-50%);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
-}
-
-.chat-close {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  margin-left: auto;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--chat-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.chat-close:hover { background: var(--chat-accent-soft); }
-.chat-close svg { width: 18px; height: 18px; }
-
-.chat-bubble {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 50;
-  width: 60px;
-  height: 60px;
-  border: none;
-  border-radius: 50%;
-  background: var(--chat-accent);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-}
-.chat-bubble:hover { background: #163d22; }
-.chat-bubble svg { width: 30px; height: 30px; }
-
-/* Pulsing halo. Stops once the chat has been opened (.was-opened): past that
-   point the visitor knows where Wags is. The global reduced-motion rule turns
-   it off too. */
-.chat-bubble::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--chat-accent);
-  opacity: 0.35;
-  z-index: -1;
-  animation: chat-bubble-pulse 2s ease-out infinite;
-}
-.chat-bubble.was-opened::before { animation: none; opacity: 0; }
-@keyframes chat-bubble-pulse {
-  to { transform: scale(1.6); opacity: 0; }
-}
-
-.chat-bubble-hint {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  right: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #1c1f22;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-html.is-chat-open .chat-bubble { visibility: hidden; }
-
-@media (max-width: 560px) {
-  .chat-panel,
-  .chat-panel.is-open {
-    top: 0;
-    right: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    border: none;
-    border-radius: 0;
-  }
-  .chat-panel { transform: scale(0.96); }
-  .chat-panel.is-open { transform: none; }
-
-  .chat-bubble {
-    right: 16px;
-    bottom: 16px;
+    --page-gutter: clamp(1.25rem, 4vw, 4rem);
+    --chat-width: clamp(340px, 30.4vw, 480px);
+    --chat-inset: 2.2vw;
+    --chat-gap: 4.2vw;
   }
 }
 
-/* ==========================================================
-   PANNEAU PRINCIPAL
-   ========================================================== */
-.hero {
-  margin-bottom: 48px;
-}
-
-.eyebrow {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--chat-accent);
-  margin: 0 0 12px;
-}
-
-.hero-name {
-  font-family: var(--font-display);
-  font-size: 44px;
-  font-weight: 700;
-  line-height: 1.15;
-  margin: 0 0 6px;
-  color: var(--text-main);
-}
-
-.hero-title {
-  font-size: 18px;
-  color: var(--text-muted);
-  margin: 0 0 20px;
-}
-
-.hero-bio {
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--text-main);
-  max-width: 60ch;
-  margin: 0;
-}
-
-.section-nav {
-  display: flex;
-  /* Six labels plus their gaps overflow narrow screens, so the links wrap. */
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 16px 0;
-  margin-bottom: 40px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.section-nav a {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-.section-nav a:hover {
-  color: var(--chat-accent);
-  text-decoration: none;
-}
-
-/* Set by src/js/section-nav.js on the link of the section being read. */
-.section-nav a[aria-current="true"] {
-  color: var(--chat-accent);
-  font-weight: 600;
-}
-
-/* From 901px the nav becomes a fixed column of links on a vertical rail, left
-   of the content; below, it stays a horizontal bar under the hero (see the
-   max-width: 900px block). */
-@media (min-width: 901px) {
-  /* The empty space right of the content matches the nav column on its
-     left: 24px offset + 144px nav + 32px gap. */
-  .main-panel {
-    padding-left: 200px;
-    padding-right: 200px;
+/* ---------- base ---------- */
+@layer base {
+  /* 12px (haut) + 48px (pilule) + 16px : une ancre ou un focus clavier ne finit jamais sous la pilule. */
+  html { scroll-padding-block-start: 76px; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
-
-  /* z-index stays under the chat bubble (50) and the chat backdrop (60). */
-  .section-nav {
+  body {
+    background: var(--bg-top);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Dégradé, halos et grain mat : un calque fixe, jamais cliquable. */
+  body::before {
+    content: '';
     position: fixed;
-    top: 180px;
-    left: 24px;
-    z-index: 40;
-    width: 144px;
-    flex-direction: column;
-    /* Without it the links stretch and the focus outline spans the column. */
-    align-items: flex-start;
-    flex-wrap: nowrap;
-    gap: 6px;
-    padding: 0;
-    margin: 0;
-    border: none;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      url(../assets/grain.svg),
+      radial-gradient(circle 38vw at 80% 24%, var(--halo-water), transparent),
+      radial-gradient(circle 40vw at 8% 92%, var(--halo-stone), transparent),
+      linear-gradient(to bottom, var(--bg-top), var(--bg-bottom));
   }
+  h1, h2, h3 { font-weight: 600; line-height: 1.15; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: var(--accent-primary); text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
 
-  .section-nav a {
-    padding: 6px 0 6px 12px;
-    border-left: 2px solid var(--border);
+  .skip-link {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 10;
+    padding: 0.6rem 1rem;
+    background: var(--accent-primary);
+    color: #fff;
+    border-radius: 6px;
+    translate: 0 -200%;
   }
+  .skip-link:focus { translate: 0; }
+}
 
-  .section-nav a[aria-current="true"] {
-    border-left-color: var(--chat-accent);
+/* ---------- layout ---------- */
+@layer layout {
+  /* overflow-anchor: le parent direct de l'élément sticky ne doit pas ancrer le défilement. */
+  .content-col { padding-inline: var(--page-gutter); padding-block-start: 38px; overflow-anchor: none; }
+
+  /* L'en-tête sticky est un conteneur scroll-state : la pilule lit son état « collé » en CSS pur. */
+  .site-header {
+    position: sticky;
+    inset-block-start: 12px;
+    z-index: 20;
+    container-type: scroll-state;
+    container-name: section-nav;
+    pointer-events: none;
   }
-}
-
-.section {
-  margin-bottom: 40px;
-  scroll-margin-top: 24px;
-}
-
-/* Sections listing items (projects, education...) are framed; the items keep
-   their own padding and their border-bottom runs from edge to edge.
-   Plain-text sections (.section-text) share the frame but carry their own
-   padding, since they have no item children to carry it instead. */
-.section-list,
-.section-text {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.section-list > .project-card,
-.section-list > .experience-item {
-  padding: 20px 24px;
-}
-
-.section-text {
-  padding: 32px;
-}
-.section-text > :last-child {
-  margin-bottom: 0;
-}
-
-.section-title {
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 600;
-  margin: 0 0 20px;
-  color: var(--text-main);
-}
-
-.section-body p {
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--text-main);
-  margin: 0 0 12px;
-}
-
-/* Projects */
-.project-card {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--border);
-}
-.project-card:last-child { border-bottom: none; }
-
-.project-card-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-
-.project-card-header h3 {
-  font-size: 17px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.project-link {
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.project-bullets {
-  margin: 0 0 8px 18px;
-  padding: 0;
-}
-
-.project-bullets li {
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--text-main);
-  margin: 0 0 8px;
-}
-
-.project-bullets li:last-child {
-  margin-bottom: 0;
-}
-
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-}
-
-.tag-list li {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--chat-accent);
-  background: var(--chat-accent-soft);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-/* Experience */
-.experience-item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--border);
-}
-.experience-item:last-child { border-bottom: none; }
-
-.experience-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.experience-dates {
-  font-size: 13px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  padding-top: 2px;
-}
-
-.experience-content h3 {
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0 0 2px;
-}
-
-.experience-org {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin: 0 0 8px;
-}
-
-.experience-bullets {
-  margin: 8px 0 0 18px;
-  padding: 0;
-}
-
-.experience-bullets li {
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--text-main);
-  margin: 0 0 8px;
-}
-
-.experience-bullets li:last-child {
-  margin-bottom: 0;
-}
-
-@media (max-width: 560px) {
-  .experience-item {
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .project-card-header {
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .section-list > .project-card,
-  .section-list > .experience-item {
-    padding: 16px 18px;
-  }
-}
-
-/* Certifications */
-.cert-item {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
-}
-.cert-item:last-child { border-bottom: none; }
-
-.cert-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.cert-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-.cert-org {
-  display: block;
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-.cert-link {
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-/* Contact */
-.contact-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contact-list a {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.contact-bullets {
-  margin: 0 0 0 18px;
-  padding: 0;
-}
-
-.contact-bullets li {
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--text-main);
-  margin: 0 0 8px;
-}
-
-.contact-bullets li:last-child {
-  margin-bottom: 0;
-}
-
-/* ==========================================================
-   PANNEAU CHAT
-   ========================================================== */
-.chat-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-  padding: 16px 16px 16px 20px;
-  border-bottom: 1px solid var(--chat-border);
-}
-
-.chat-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--chat-accent);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.chat-avatar svg { width: 26px; height: 26px; }
-
-.chat-header-text h2 {
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  margin: 0 0 4px;
-  color: var(--text-main);
-}
-
-.chat-header-text p {
-  font-size: 12.5px;
-  color: var(--chat-text-muted);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #4caf6b;
-  display: inline-block;
-}
-
-.chat-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px 24px;
-  display: flex;
-  flex-direction: column;
-}
-
-.chat-empty-state {
-  width: 100%;
-  max-width: none;
-  margin: 16px 0 0;
-  text-align: left;
-  padding: 8px 0 24px;
-}
-
-.chat-empty-state h3 {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 10px;
-  color: var(--text-main);
-}
-
-.chat-empty-state p {
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--chat-text-muted);
-  margin: 0 0 12px;
-}
-.chat-empty-state p:last-child { margin-bottom: 0; }
-
-/* Messages (dynamically generated by main.js) */
-.chat-message {
-  max-width: 88%;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 10px;
-}
-
-.chat-message.user {
-  align-self: flex-end;
-  background: var(--chat-accent);
-  color: #fff;
-  border-bottom-right-radius: 4px;
-}
-
-.chat-message.agent {
-  align-self: flex-start;
-  background: #ffffff;
-  border: 1px solid var(--chat-border);
-  color: var(--text-main);
-  border-bottom-left-radius: 4px;
-}
-
-/* Markdown rendered inside an agent bubble (main.js renderMarkdown). Element
-   default margins are reset on the first/last child, or they stack on top of
-   the bubble's own padding. */
-.chat-message.agent > *:first-child { margin-top: 0; }
-.chat-message.agent > *:last-child { margin-bottom: 0; }
-
-.chat-message.agent p {
-  margin: 0 0 8px;
-}
-
-.chat-message.agent h1,
-.chat-message.agent h2,
-.chat-message.agent h3,
-.chat-message.agent h4,
-.chat-message.agent h5,
-.chat-message.agent h6 {
-  font-size: 14px;
-  font-weight: 600;
-  margin: 10px 0 6px;
-}
-
-.chat-message.agent ul,
-.chat-message.agent ol {
-  margin: 0 0 8px;
-  padding-left: 20px;
-}
-
-.chat-message.agent code {
-  font-family: monospace;
-  background: var(--chat-accent-soft);
-  border-radius: 4px;
-  padding: 1px 4px;
-  font-size: 0.9em;
-}
-
-.chat-message.agent pre {
-  /* A code block wider than the chat window must scroll, not overflow it. */
-  overflow-x: auto;
-  margin: 0 0 8px;
-  /* Without a ground of its own a fenced block reads as an ordinary
-     paragraph: only the font would set it apart. */
-  background: var(--chat-accent-soft);
-  border-radius: var(--radius-md);
-  padding: 8px 10px;
-}
-
-.chat-message.agent pre code {
-  background: none;
-  padding: 0;
-}
-
-.chat-message.agent a {
-  text-decoration: underline;
-  /* A long, unbroken URL otherwise pushes past the bubble. */
-  word-break: break-word;
-}
-
-.chat-message.agent table {
-  display: block;
-  overflow-x: auto;
-  margin: 0 0 8px;
-}
-
-.chat-message.agent th,
-.chat-message.agent td {
-  border: 1px solid var(--chat-border);
-  padding: 4px 8px;
-  font-size: 13px;
-}
-
-.chat-message.agent blockquote {
-  margin: 0 0 8px;
-  padding-left: 10px;
-  border-left: 2px solid var(--chat-border);
-}
-
-/* Blinking caret shown at the end of a bubble while it streams. A CSS
-   pseudo-element, not a character appended to the Markdown string: injecting
-   one there would break whatever syntax is mid-parse. */
-.chat-message.is-streaming:not(.is-waiting)::after {
-  content: '';
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  background: currentColor;
-  margin-left: 2px;
-  vertical-align: text-bottom;
-  animation: chat-caret 1s step-end infinite;
-}
-@keyframes chat-caret { 50% { opacity: 0; } }
-
-/* Three dots while the agent has sent nothing yet. The width is animated rather
-   than `content`, which browsers do not animate reliably; `overflow: hidden`
-   reveals the dots one at a time. */
-.chat-message.is-waiting::after {
-  content: '...';
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  width: 0;
-  animation: chat-dots 1.2s steps(4, jump-none) infinite;
-}
-@keyframes chat-dots { to { width: 3ch; } }
-
-.chat-input-bar {
-  padding: 16px 24px 24px;
-}
-
-.chat-captcha {
-  margin-bottom: 8px;
-}
-.chat-captcha:empty { display: none; }
-
-#chat-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  border: 1px solid var(--chat-border);
-  border-radius: var(--radius-lg);
-  padding: 6px 6px 6px 18px;
-}
-
-#chat-input {
-  flex: 1;
-  /* Without this the field refuses to shrink below its placeholder width and
-     pushes the send button out of the panel on narrow viewports. */
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: var(--font-body);
-  /* Safari iOS zooms the page in when a focused field is under 16px. */
-  font-size: 16px;
-  color: var(--text-main);
-  padding: 10px 0;
-}
-#chat-input::placeholder { color: var(--chat-text-muted); }
-
-#chat-form button {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: none;
-  background: var(--chat-accent);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.15s ease;
-}
-#chat-form button:not(:disabled):hover { background: #163d22; }
-#chat-form button svg { width: 16px; height: 16px; }
-
-/* Locked while a reply streams: one request in flight at a time. */
-#chat-input:disabled { opacity: 0.6; cursor: not-allowed; }
-#chat-form button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.chat-disclaimer {
-  text-align: center;
-  font-size: 11.5px;
-  color: var(--chat-text-muted);
-  margin: 12px 0 0;
-}
-
-/* ==========================================================
-   RESPONSIF — portfolio plus serré sous 900px
-   ========================================================== */
-/* The chat layer sizes itself (see LAYOUT); this block only tightens the
-   portfolio. The literal cannot be a token: custom properties do not work
-   inside a media condition. It sits last because a media query carries no
-   specificity bonus — it only wins on source order. */
-@media (max-width: 900px) {
-  .main-panel {
-    padding: 32px 20px 40px;
-  }
-
-  .hero {
-    margin-bottom: 32px;
-  }
-
-  .hero-name {
-    font-size: 32px;
-  }
-
   .section-nav {
-    gap: 10px 16px;
-    margin-bottom: 28px;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    inline-size: 100%;
+    padding: 6px;
+    border: 1px solid rgb(94 114 120 / 0.2);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+  }
+  /* Collée en haut : plus opaque et légèrement décollée. Sans scroll-state, le style de repos suffit. */
+  @container section-nav scroll-state(stuck: top) {
+    .section-nav { background: rgb(255 255 255 / 0.94); box-shadow: 0 8px 24px rgb(17 29 33 / 0.08); }
+  }
+  .section-nav .brand {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-inline-end: 10px;
+    padding-inline: 7px 16px;
+    border-inline-end: 1px solid var(--hairline-strong);
+    block-size: 30px;
+  }
+  .section-nav .brand img { block-size: 30px; inline-size: auto; }
+  /* Les liens ne se compriment jamais : si la colonne est trop étroite, seul ce groupe défile,
+     le logo et le sélecteur de langue restent visibles de part et d'autre. */
+  .section-links { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; }
+  .section-links::-webkit-scrollbar { display: none; }
+  .section-links a {
+    flex-shrink: 0;
+    padding: 0.36rem 0.95rem;
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .section-links a:hover { color: var(--text-primary); background: rgb(223 235 237 / 0.7); }
+  .section-links a[aria-current='true'] { background: var(--accent-primary); color: #fff; }
+
+  /* Sélecteur de langue : deux liens vers les deux pages générées ; filet en miroir de celui du logo. */
+  .lang-switch {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 2px;
+    margin-inline-start: 20px;
+    padding: 3px;
+    border-radius: 999px;
+    background: #f3f0eb;
+  }
+  .lang-switch::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: -10px; inline-size: 1px; background: rgb(94 114 120 / 0.25); }
+  .lang-switch a {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    color: #42555c;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s ease-out, background-color 0.15s ease-out;
+  }
+  .lang-switch a:hover { color: #111d21; }
+  /* #6B655B ne fait que 4,14:1 sur ce fond à 12px : texte actif foncé d'un cran pour tenir AA (5,3:1). */
+  .lang-switch a[aria-current='page'] { background: rgb(107 101 91 / 0.16); color: #5a554c; font-weight: 600; }
+  .lang-switch a:focus-visible { outline: 2px solid #6b655b; outline-offset: 2px; }
+
+  .section { padding-block-end: 3.5rem; }
+  main { padding-block-end: 1rem; }
+
+  /* --- mobile / tablette : document vertical --- */
+  @media (max-width: 899.98px) {
+    body { padding-block-end: 5.5rem; }
+    .content-col { padding-block-start: 16px; }
   }
 
-  .section {
-    margin-bottom: 32px;
+  /* --- desktop : le panneau Wags est fixe à droite, le contenu lui laisse la place --- */
+  @media (min-width: 900px) {
+    .content-col {
+      padding-inline-end: calc(var(--chat-width) + var(--chat-inset) + var(--chat-gap));
+    }
+  }
+}
+
+/* ---------- composants : sections ---------- */
+@layer components {
+  .hero { padding-block-start: 3.4rem; padding-block-end: 2rem; }
+  .hero h1 { font-size: clamp(2.4rem, 1.2rem + 2.6vw, 3.25rem); letter-spacing: -0.025em; line-height: 1.05; }
+  .tagline { margin-block-start: 0.7rem; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.2rem); color: var(--text-secondary); }
+  .lead { max-inline-size: 44rem; margin-block-start: 1.2rem; font-size: 1rem; line-height: 1.65; color: var(--text-secondary); }
+  .lead + .lead { margin-block-start: 0.9rem; }
+
+  .section h2 {
+    margin-block-end: 1.5rem;
+    padding-block-end: 0.8rem;
+    border-block-end: 1px solid var(--hairline-strong);
+    font-size: clamp(1.4rem, 1.1rem + 0.7vw, 1.85rem);
   }
 
-  .section-text {
-    padding: 24px;
+  .cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .cards.wide { grid-template-columns: 1fr; }
+  .card,
+  .cert-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+  }
+  .card:has(.card-link) { transition: border-color 0.2s ease-out, background-color 0.2s ease-out; }
+  .card:has(.card-link:hover) { border-color: var(--hairline-strong); background: #fff; }
+  .card:has(.card-link:focus-visible) { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+  .card h3 { font-size: 1.2rem; }
+  .card p { font-size: 0.88rem; line-height: 1.45; color: var(--text-secondary); }
+  .card .meta { font-size: 0.85rem; }
+  .card-preview {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 2 / 1; /* ratio des aperçus GitHub (1200×600) : rien n'est recadré */
+    margin-block-end: 0.6rem;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 12px;
+    background: var(--bg-bottom);
+    filter: saturate(0.85);
+    transition: filter 0.2s ease-out;
+  }
+  .card:has(.card-link:hover) .card-preview { filter: none; }
+  /* Le lien du titre couvre toute la carte. */
+  .card-link { color: inherit; text-decoration: none; }
+  .card-link:focus-visible { outline: none; }
+  .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+
+  .bullets { margin-block-start: 0.4rem; padding-inline-start: 1.1rem; list-style: disc; font-size: 0.92rem; color: var(--text-secondary); }
+  .bullets li + li { margin-block-start: 0.3rem; }
+  .bullets li::marker { color: var(--accent-secondary); }
+
+  .site-footer { margin-block: 1rem 0; padding-block: 1rem 2.5rem; border-block-start: 1px solid var(--hairline); font-size: 0.85rem; color: var(--text-secondary); }
+
+  /* Certifications : une seule boîte ; chaque certificat a son liseré latéral et son halo. */
+  .cert-box { display: block; padding: 0; overflow: hidden; }
+  .cert {
+    --cert-color: var(--accent-primary);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--cert-color) 10%, transparent), transparent 60%);
+  }
+  .cert:nth-child(even) { --cert-color: var(--accent-secondary); }
+  .cert::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 3px; background: var(--cert-color); }
+  .cert + .cert { border-block-start: 1px solid var(--hairline); }
+  .cert h3 { font-size: 1.1rem; }
+  .cert p { margin-block-start: 0.25rem; font-size: 0.88rem; color: var(--text-secondary); }
+  .cert:has(.card-link:focus-visible) { outline: 2px solid var(--accent-primary); outline-offset: -3px; }
+  .cert:has(.card-link:hover) { background-color: rgb(255 255 255 / 0.6); }
+  .cert-arrow { flex-shrink: 0; color: var(--accent-primary); font-size: 1.15rem; line-height: 1; transition: transform 180ms ease; }
+  .cert:has(.card-link:hover) .cert-arrow,
+  .cert:has(.card-link:focus-visible) .cert-arrow { transform: translate(2px, -2px); }
+
+  .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Bouton « Me contacter » et son popover (Popover API : Échap et clic extérieur natifs). */
+  .contact-menu { margin-block-start: 1.6rem; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-primary);
+    color: #fff;
+    font-weight: 500;
+    anchor-name: --contact-trigger;
+  }
+  .button:hover { background: #184b58; }
+  .contact-popover {
+    position-anchor: --contact-trigger;
+    /* Sans anchor positioning, le navigateur garde son placement par défaut (menu centré). */
+    inset: auto;
+    inset-block-start: calc(anchor(bottom) + 8px);
+    inset-inline-start: anchor(left);
+    position-try-fallbacks: flip-block;
+    inline-size: min(18rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 6px;
+    border: 1px solid rgb(94 114 120 / 0.22);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.94);
+    color: var(--text-primary);
+    box-shadow: 0 12px 32px rgb(17 29 33 / 0.10);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.15s ease-out, translate 0.15s ease-out, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+  }
+  .contact-popover:popover-open { opacity: 1; translate: 0; @starting-style { opacity: 0; translate: 0 -4px; } }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+    text-align: start;
+    text-decoration: none;
+  }
+  .contact-item + .contact-item { border-block-start: 1px solid rgb(94 114 120 / 0.18); border-start-start-radius: 0; border-start-end-radius: 0; }
+  .contact-item:hover { background: rgb(223 235 237 / 0.6); }
+  .contact-item:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
+  .contact-item-text { display: grid; }
+  .contact-item small { font-size: 0.78rem; color: var(--text-secondary); }
+  .contact-item-icon { inline-size: 1.1rem; block-size: 1.1rem; color: var(--accent-primary); }
+  .contact-item-arrow { color: var(--accent-primary); }
+}
+
+/* ---------- Wags ---------- */
+@layer chat {
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    background: var(--surface);
+    color: var(--text-primary);
+  }
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-block-size: 70px;
+    padding: 0.75rem 22px;
+    border-block-end: 1px solid var(--hairline);
+  }
+  .chat-header h2 { margin-inline-end: auto; font-size: 1.05rem; line-height: 1.3; }
+  .chat-status { display: flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; color: var(--text-secondary); white-space: nowrap; }
+  .status-dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--accent-primary); box-shadow: 0 0 0 4px rgb(31 92 107 / 0.18); }
+  .chat-close {
+    display: none;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .chat-close:hover { background: var(--bg-bottom); }
+  .chat-close svg { inline-size: 1.1rem; block-size: 1.1rem; }
+
+  .chat-body {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px;
+    font-size: 0.95rem;
+  }
+
+  /* Messages (le premier est dans le gabarit, les autres sont générés par main.js) */
+  .chat-message {
+    position: relative;
+    max-inline-size: 85%;
+    margin-block-end: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .chat-message.user { align-self: flex-end; background: var(--bg-bottom); color: var(--text-secondary); }
+  .chat-message.agent { align-self: flex-start; margin-inline-start: 42px; max-inline-size: calc(100% - 84px); }
+  .chat-message.agent::before {
+    content: 'W';
+    position: absolute;
+    inset-inline-start: -42px;
+    inset-block-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 30px;
+    block-size: 30px;
+    border-radius: 50%;
+    background: var(--bg-bottom);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  /* Markdown rendu dans une bulle (main.js renderMarkdown). */
+  .chat-message.agent > *:first-child { margin-block-start: 0; }
+  .chat-message.agent > *:last-child { margin-block-end: 0; }
+  .chat-message.agent p { margin-block: 0 0.5rem; }
+  .chat-message.agent :is(h1, h2, h3, h4, h5, h6) { margin-block: 0.6rem 0.35rem; font-size: 0.95rem; }
+  .chat-message.agent :is(ul, ol) { margin-block: 0 0.5rem; padding-inline-start: 1.25rem; list-style: revert; }
+  .chat-message.agent code { padding: 1px 4px; border-radius: 4px; background: var(--bg-code); font-family: var(--font-mono); font-size: 0.88em; }
+  .chat-message.agent pre { overflow-x: auto; margin-block: 0 0.5rem; padding: 0.55rem 0.7rem; border-radius: 10px; background: var(--bg-code); }
+  .chat-message.agent pre code { padding: 0; background: none; }
+  .chat-message.agent a { color: var(--accent-primary); text-decoration: underline; word-break: break-word; }
+  .chat-message.agent table { display: block; overflow-x: auto; margin-block: 0 0.5rem; }
+  .chat-message.agent :is(th, td) { padding: 0.25rem 0.5rem; border: 1px solid var(--hairline); font-size: 0.85rem; }
+  .chat-message.agent blockquote { margin: 0 0 0.5rem; padding-inline-start: 0.7rem; border-inline-start: 2px solid var(--accent-primary); }
+
+  /* Curseur clignotant pendant le streaming : un pseudo-élément, jamais un caractère
+     ajouté au Markdown, qui casserait la syntaxe en cours d'analyse. */
+  .chat-message.is-streaming:not(.is-waiting)::after {
+    content: '';
+    display: inline-block;
+    inline-size: 2px;
+    block-size: 1em;
+    margin-inline-start: 2px;
+    background: currentColor;
+    vertical-align: text-bottom;
+    animation: chat-caret 1s step-end infinite;
+  }
+  /* Trois points tant que l'agent n'a rien envoyé : on anime la largeur, `content` ne
+     s'anime pas de façon fiable. */
+  .chat-message.is-waiting::after {
+    content: '...';
+    display: inline-block;
+    overflow: hidden;
+    inline-size: 0;
+    vertical-align: bottom;
+    animation: chat-dots 1.2s steps(4, jump-none) infinite;
+  }
+  @keyframes chat-caret { 50% { opacity: 0; } }
+  @keyframes chat-dots { to { inline-size: 3ch; } }
+
+  .chat-input-bar { padding: 12px 22px 22px; border-block-start: 1px solid var(--hairline); }
+  /* Hauteur réservée au widget Turnstile : pas de saut quand il s'affiche. */
+  .chat-captcha { min-block-size: 65px; margin-block-end: 0.5rem; }
+  #chat-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 4px 4px 4px 18px;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: #fff;
+  }
+  #chat-form:focus-within { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  #chat-input {
+    flex: 1;
+    min-inline-size: 0; /* sinon le champ pousse le bouton hors du panneau */
+    padding-block: 0.45rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 1rem; /* Safari iOS zoome sous 16px */
+  }
+  #chat-input::placeholder { color: var(--text-secondary); opacity: 1; }
+  #chat-input:disabled { opacity: 0.6; cursor: not-allowed; }
+  #chat-form button {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--accent-primary);
+  }
+  #chat-form button:not(:disabled):hover { background: var(--bg-bottom); }
+  #chat-form button:disabled { opacity: 0.5; }
+  #chat-form button svg { inline-size: 1.4rem; block-size: 1.4rem; }
+
+  .chat-pill { display: none; }
+
+  /* --- desktop : panneau flottant à droite, jamais ouvert comme modale --- */
+  @media (min-width: 900px) {
+    .chat-panel {
+      position: fixed;
+      inset-block: 32px 36px;
+      inset-inline: auto var(--chat-inset);
+      z-index: 4;
+      inline-size: var(--chat-width);
+      block-size: auto;
+      margin: 0;
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+  }
+
+  /* --- mobile : <dialog> modal plein écran, ouvert par la bulle ---
+     Fermé, il reste rendu (visibility, jamais display:none) : le widget Turnstile
+     garde son iframe et résout son défi en arrière-plan. */
+  @media (max-width: 899.98px) {
+    .chat-panel {
+      position: fixed;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100dvh;
+      margin: 0;
+      background: #fff;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      translate: 0 1rem;
+      transition: opacity 0.25s ease-out, translate 0.25s ease-out,
+        visibility 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+    .chat-panel[open] {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      translate: 0;
+      @starting-style { opacity: 0; translate: 0 1rem; }
+    }
+    .chat-panel::backdrop {
+      background: rgb(17 29 33 / 0.45);
+      transition: background-color 0.25s ease-out, overlay 0.25s allow-discrete;
+    }
+    .chat-panel[open]::backdrop { @starting-style { background: transparent; } }
+    html:has(.chat-panel:modal) { overflow: hidden; }
+    .chat-close { display: grid; }
+
+    .chat-pill {
+      position: fixed;
+      inset-block-end: max(1rem, env(safe-area-inset-bottom));
+      inset-inline-end: max(1rem, env(safe-area-inset-right));
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.15rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgb(17 29 33 / 0.22);
+    }
+    .chat-pill svg { inline-size: 1.25rem; block-size: 1.25rem; }
+  }
+}
+
+/* ---------- mouvement : seulement si l'utilisateur ne le refuse pas ---------- */
+@layer motion {
+  @media (prefers-reduced-motion: reduce) {
+    .contact-popover, .section-nav, .card, .card-preview, .lang-switch a { transition-duration: 0.01ms !important; }
+    .cert-arrow { transition: none; }
+    .chat-panel, .chat-panel::backdrop { transition-duration: 0.01ms !important; }
+    .chat-message.is-waiting::after, .chat-message.is-streaming::after { animation: none; }
+    .chat-message.is-waiting::after { inline-size: 3ch; }
   }
 }
