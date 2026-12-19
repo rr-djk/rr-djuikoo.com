@@ -118,8 +118,10 @@ jobs:
             --signer-workflow "$REPO/.github/workflows/deploy-site.yml" \
             --deny-self-hosted-runners
 
+      # Reset mtime to runner time so aws s3 sync does not skip same-size edits
+      # against the deterministic 2020-01-01 archive timestamp.
       - name: Extract for sync
-        run: tar xzf site.tar.gz
+        run: tar -xzmf site.tar.gz
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4.3.1
