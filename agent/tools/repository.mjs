@@ -12,7 +12,7 @@ import { BUDGET_SPENT, TOOL_PROMPTS } from "./prompts.mjs";
 // Three budgets, one shared allowance. Bytes read is the one that bites: a 30 KB
 // file is roughly 8,000 tokens, and the context replays them on every later turn.
 // Calls bound the round trips, the deadline is the last resort.
-const MAX_TOOL_CALLS = 12;
+const MAX_TOOL_CALLS = 20;
 const MAX_READ_BYTES = 120 * 1024;
 const EXPLORATION_MS = 45_000;
 
