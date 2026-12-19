@@ -129,7 +129,7 @@ export default {
   education: [
     {
       degree: "Baccalauréat en Informatique et Génie Logiciel",
-      org: "Université du Québec à Montréal · Montréal, Québec",
+      org: "Université du Québec à Montréal · (Montréal, QC)",
       dates: "Janvier 2025 – Août 2027",
     },
   ],
@@ -137,7 +137,7 @@ export default {
   experience: [
     {
       role: "Opérateur EDM & CNC",
-      org: "Thermoplast Nextrusions (Laval, QC)",
+      org: "Thermoplast Nextrusions · (Laval, QC)",
       descriptions: [
         "Lecture et interprétation de dessins techniques pour la production de pièces de précision.",
         "Usinage de pièces de précision sur machines CNC et EDM.",
