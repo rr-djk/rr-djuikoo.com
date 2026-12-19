@@ -19,7 +19,7 @@ Ce workflow s'exécute avec des permissions réinitialisées (`permissions: {}`)
 
 - **Trivy (`sca`)** :
   - Analyse les vulnérabilités dans les dépendances de l'agent (`agent/package-lock.json`) et du frontend (`package-lock.json`). Échoue en cas de sévérité `HIGH` ou `CRITICAL`. Génère un rapport SARIF complet.
-  - **Vérification de l'alignement Vendor** : Exécute une étape vérifiant que les bibliothèques JS exécutées par le navigateur dans `site/js/vendor/` correspondent exactement au fichier `package-lock.json` audité par Trivy (`npm ci && npm run vendor && git diff --exit-code site/js/vendor/`). Cela prévient tout décalage en cas de mise à jour des dépendances, y compris pour une pull request créée par API sans passer par les hooks pre-commit, comme le ferait Dependabot s'il était activé sur ce dépôt.
+  - **Vérification de l'alignement du bundle JS** : Exécute `Verify JS bundle alignment` (`npm ci && npm run build:js && git diff --exit-code site/js/main.js`) pour vérifier que le bundle exécuté par le navigateur correspond exactement au code source `src/js/` et au fichier `package-lock.json` audité par Trivy. Cela prévient tout décalage en cas de mise à jour des dépendances, y compris pour une pull request créée par API sans passer par les hooks pre-commit (comme Dependabot).
 - **Semgrep (`sast`)** : exécute une analyse statique de code avec le jeu de règles `p/ci` (version 1.172.0).
 - **Gitleaks (`secrets`)** : analyse l'historique git pour détecter d'éventuels jetons, clés ou mots de passe.
 - **Checkov (`iac`)** : analyse les fichiers Terraform du dossier `terraform/`. Se déclenche uniquement si des fichiers d'infrastructure ont été modifiés (`dorny/paths-filter`).
@@ -33,20 +33,21 @@ Ce workflow s'exécute uniquement si `Security Scan` a réussi sur la branche `m
 ### Étapes de déploiement
 
 1. **Isolation du commit** : extrait exactement le SHA du commit ayant réussi les analyses de sécurité.
-2. **Détection de changement** : vérifie si des fichiers du dossier `site/` ont été modifiés.
-3. **Archive déterministe et manifeste** :
+2. **Détection de changement** : vérifie si des fichiers de `site/`, `.github/workflows/deploy-site.yml`, `scripts/fetch-previews.mjs` ou `src/profile.mjs` ont été modifiés (ou si le déploiement est déclenché via `workflow_dispatch`).
+3. **Aperçus GitHub** : exécute `node scripts/fetch-previews.mjs` pour télécharger les cartes Open Graph des projets dans `site/assets/previews/` avant la création de l'archive, afin de les inclure dans l'attestation, le manifeste et le contrôle MD5.
+4. **Archive déterministe et manifeste** :
    - Construit une archive tarball déterministe `site.tar.gz` avec un horodatage fixe.
    - Génère `manifest.sha256` contenant les empreintes SHA-256 de chaque fichier.
-4. **Attestation de provenance** :
+5. **Attestation de provenance** :
    - Crée une attestation de build signée via `actions/attest`.
    - Vérifie immédiatement l'attestation avec `gh attestation verify --deny-self-hosted-runners`.
-5. **Connexion AWS (OIDC)** : s'authentifie auprès d'AWS sans secret permanent, via un rôle IAM assumé temporairement (`AWS_DEPLOY_ROLE_ARN`).
-6. **Synchronisation S3** :
-   - Envoie les fichiers statiques (images, CSS, JS) avec un en-tête `Cache-Control: public, max-age=3600`.
-   - Envoie `index.html` séparément avec un en-tête `Cache-Control: no-cache, no-store, must-revalidate`.
+6. **Connexion AWS (OIDC)** : s'authentifie auprès d'AWS sans secret permanent, via un rôle IAM assumé temporairement (`AWS_DEPLOY_ROLE_ARN`).
+7. **Synchronisation S3** :
+   - Envoie les fichiers statiques (images, CSS, JS, `content.json`) avec un en-tête `Cache-Control: public, max-age=3600`.
+   - Envoie `index.html` et `en.html` séparément avec un en-tête `Cache-Control: no-cache, no-store, must-revalidate` et `Content-Type: text/html; charset=utf-8`.
    - Supprime les anciens fichiers absents de la nouvelle build (`--delete`).
-7. **Vérification d'intégrité S3** : compare l'empreinte ETag/MD5 de chaque objet S3 téléversé avec les valeurs du manifeste local.
-8. **Invalidation du cache** : déclenche une invalidation CloudFront sur la trajectoire `/*` et attend sa confirmation.
+8. **Vérification d'intégrité S3** : compare l'empreinte ETag/MD5 de chaque objet S3 téléversé avec les valeurs du manifeste local.
+9. **Invalidation du cache** : déclenche une invalidation CloudFront sur la trajectoire `/*` et attend sa confirmation.
 
 ## Gestion de l'infrastructure
 
@@ -89,4 +90,4 @@ source .env && make plan   # installe agent/node_modules, valide l'empreinte et 
 source .env && make apply  # applique le plan validé
 ```
 
-Le processus de déploiement garantit que le paquet Lambda (`agent.zip`) embarque l'ensemble de ses dépendances d'exécution de l'agent (`node_modules` incluant `@strands-agents/sdk`, `@opentelemetry/*`, `zod` et `tar`) avant toute mise à jour du code. Le fichier `agent/node_modules/.deps-stamp` contient l'empreinte SHA-256 du fichier `agent/package-lock.json` ; une précondition dans `lambda.tf` interrompt la génération du plan si les dépendances ne sont pas installées ou ne sont pas à jour.
+Le processus de déploiement garantit que le paquet Lambda (`agent.zip`) embarque l'ensemble de ses dépendances d'exécution de l'agent (`node_modules` incluant `@aws-sdk/*`, `@strands-agents/sdk`, `@opentelemetry/*`, `zod` et `tar`) avant toute mise à jour du code. Le fichier `agent/node_modules/.deps-stamp` contient l'empreinte SHA-256 du fichier `agent/package-lock.json` ; une précondition dans `lambda.tf` interrompt la génération du plan si les dépendances ne sont pas installées ou ne sont pas à jour.
