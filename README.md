@@ -18,7 +18,7 @@ CloudFront distribue le site statique stocké sur S3 et achemine les appels `/ap
 
 ## Développement local
 
-Les outils (Node.js 22, Terraform, tflint, AWS CLI, `gh`, pre-commit) vivent dans un [dev container](https://containers.dev/) : rien de tout cela n'est à installer sur la machine hôte. Git, l'éditeur et le navigateur restent sur l'hôte.
+Les outils (Node.js 24, Terraform, tflint, AWS CLI, `gh`, pre-commit) vivent dans un [dev container](https://containers.dev/) : rien de tout cela n'est à installer sur la machine hôte. Git, l'éditeur et le navigateur restent sur l'hôte.
 
 ### Prérequis (machine hôte)
 

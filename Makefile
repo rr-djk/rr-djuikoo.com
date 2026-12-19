@@ -73,7 +73,7 @@ site-deps:
 bundle-js: site-deps
 	npm run build:js
 
-# AWS Lambda's nodejs22.x runtime lacks 'zod' and '@strands-agents/sdk', and AWS
+# AWS Lambda's nodejs24.x runtime lacks 'zod' and '@strands-agents/sdk', and AWS
 # won't install them at deploy time. We must package 'node_modules' inside the zip.
 # The .deps-stamp file saves the lockfile hash so 'make' and Terraform can detect
 # if 'node_modules' is missing or outdated before building the archive.
