@@ -108,7 +108,7 @@ Le projet intègre une suite de tests automatisés basée sur le test runner nat
 
 ### Runtime Agent Multi-Agent (`agent/`)
 
-Exécuté dans AWS Lambda Node.js 22 (`arm64`), le runtime repose sur le SDK `@strands-agents/sdk` et orchestre trois agents spécialisés :
+Exécuté dans AWS Lambda Node.js 24 (`arm64`), le runtime repose sur le SDK `@strands-agents/sdk` et orchestre trois agents spécialisés :
 
 #### 1. Agent Gatekeeper (`agent/gatekeeper/`)
 
@@ -163,7 +163,7 @@ Exécuté dans AWS Lambda Node.js 22 (`arm64`), le runtime repose sur le SDK `@s
 - **Région** : `us-east-1`
 - **Distribution** : CloudFront avec certificat ACM et enregistrements DNS Route 53 (`origin_read_timeout = 90s`).
 - **Stockage** : Bucket S3 privé (site & `content.json`).
-- **Calcul** : AWS Lambda Node.js 22 (`arm64`, 512 Mo, timeout 90s, `RESPONSE_STREAM`).
+- **Calcul** : AWS Lambda Node.js 24 (`arm64`, 512 Mo, timeout 90s, `RESPONSE_STREAM`).
 - **Base de données** : Amazon DynamoDB (Tables de sessions et de rate limit).
 - **Intelligence Artificielle** : Amazon Bedrock (Claude Haiku 4.5).
 - **Observabilité des agents** : Langfuse Cloud (traces OpenTelemetry), clés dans SSM Parameter Store.

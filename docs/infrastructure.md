@@ -22,7 +22,7 @@ Le code d'infrastructure est situé dans le dossier `terraform/` :
 
 ### 1. Gestion des dépendances de la Lambda (`agent.zip`)
 
-Le runtime AWS Lambda `nodejs22.x` ne contient pas les paquets `@strands-agents/sdk`, `@opentelemetry/*`, `zod` ou `tar`. Les dépendances sous `node_modules` doivent obligatoirement être incluses dans le fichier `agent.zip`.
+Le runtime AWS Lambda `nodejs24.x` ne contient pas les paquets `@strands-agents/sdk`, `@opentelemetry/*`, `zod` ou `tar`. Les dépendances sous `node_modules` doivent obligatoirement être incluses dans le fichier `agent.zip`.
 
 Afin de prévenir tout déploiement d'une archive incomplète, Terraform intègre une `precondition` dans `lambda.tf`. Celle-ci compare l'empreinte du fichier `agent/node_modules/.deps-stamp` avec le hachage SHA-256 de `agent/package-lock.json`. Le plan Terraform échoue automatiquement si les dépendances ne sont pas installées ou ne sont pas à jour.
 
