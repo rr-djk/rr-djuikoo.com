@@ -9,8 +9,6 @@ import { randomUUID } from "node:crypto";
 import { mkdir, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 
 import { x as extract } from "tar";
 
@@ -155,21 +153,19 @@ export async function fetchRepo({ owner, repo }) {
   await mkdir(staging, { recursive: true });
 
   try {
-    await pipeline(
-      Readable.fromWeb(response.body),
-      extract({
-        cwd: staging,
-        // GitHub wraps everything in "<repo>-<ref>/".
-        strip: 1,
-        // Regular files only. A symlink that survived extraction would be
-        // followed by read_file and jump outside the repository: the path
-        // barrier in code_explorer.mjs resolves names lexically and cannot see
-        // where a link points. Directories need no entry, they are recreated by
-        // the paths of the files inside them.
-        filter: (entryPath, entry) =>
-          entry.type === "File" && isCode(entryPath) && entry.size <= MAX_FILE_BYTES,
-      })
-    );
+    await extract({
+      input: response.body,
+      cwd: staging,
+      // GitHub wraps everything in "<repo>-<ref>/".
+      strip: 1,
+      // Regular files only. A symlink that survived extraction would be
+      // followed by read_file and jump outside the repository: the path
+      // barrier in code_explorer.mjs resolves names lexically and cannot see
+      // where a link points. Directories need no entry, they are recreated by
+      // the paths of the files inside them.
+      filter: (entryPath, entry) =>
+        entry.type === "File" && isCode(entryPath) && entry.size <= MAX_FILE_BYTES,
+    });
   } catch (err) {
     await rm(staging, { recursive: true, force: true });
     console.error(`repo extraction failed for ${owner}/${repo}`, err);
