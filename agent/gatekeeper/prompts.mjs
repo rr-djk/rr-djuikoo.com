@@ -12,13 +12,16 @@
  */
 export function gatekeeperPrompt(content) {
   const owner = content.identity?.name ?? "the portfolio owner";
-  const projects = (content.projects ?? []).map((p) => p.name).join(", ");
+  const projects = (content.projects ?? []).map((p) => `${p.name} (${p.summary})`).join("; ");
   const tech = [...new Set((content.projects ?? []).flatMap((p) => p.tech ?? []))].join(", ");
 
   return (
     `You screen a single visitor message for ${owner}'s personal portfolio website.\n\n` +
     `The site presents these projects: ${projects}.\n` +
-    `They are built with: ${tech}.\n\n` +
+    `They are built with: ${tech}.\n` +
+    "Visitors rarely use a project's exact name. A description, a nickname or a generic word " +
+    `("the portfolio", "this site", "the mobile app", "the assistant") designates a project when it ` +
+    "fits one summary above: RELEVANT.\n\n" +
     "Reply with exactly one word, RELEVANT, when the message is about any of the following:\n" +
     `- ${owner} himself: background, education, work experience, skills, certifications, availability, contact\n` +
     "- any of the projects named above, including technical questions about how one of them works, " +
